@@ -11,10 +11,11 @@ mongoose.connect(process.env.MONGO_URI)
 const express=require("express")
 const app=express();
 app.use(express.json())
-app.use(express.static("./Shuffle"));
-app.get("/",(req,res)=>{
-    res.sendFile(__dirname+"/Shuffle/index.html")
-})
+const path = require("path");
+app.use(express.static(path.join(__dirname, "Shuffle")));;
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "Shuffle", "index.html"));
+});
 app.post("/api/post",async (req,res)=>{
     try{
         const listing=new Listing({
@@ -52,6 +53,4 @@ app.get("/api/listings",async(req,res)=>{
         })
     }
 })
-app.listen(5000,()=>{
-    console.log("Server running at 5000")
-})
+module.exports = app;
