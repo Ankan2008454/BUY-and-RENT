@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>
+            BUY AND RENT
+        </title>
+        <style>
+            .top
+            {
+                display:flex;
+                gap:40px;
+                margin-left:20px;
+            }
+            .search
+            {
+                width:600px;
+                border-radius:30px;
+                border: 2px solid rgb(234, 188, 188);
+            }
+            .search2
+            {
+                position:absolute;
+                left:5px;
+                bottom:17px;
+            }
+            .search-bar
+            {
+                display:flex;
+                position:relative;
+            }
+            .img1
+            {
+                height:20px;
+                width:50px;
+            }
+            .search::placeholder
+            {
+                padding-left:50px;
+            }
+            .search3
+            {
+                position:absolute;
+                right:10px;
+                top:10px;
+            }
+            .search-button
+            {
+                border-radius:30px;
+                background-color:rgb(139, 139, 230);
+            }
+            .text
+            {
+                color:rgb(128, 170, 170);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="top">
+                <p>BAS</p>
+                <div class="search-bar">
+                    <input class="search" id="searchbox" type="text" >
+                    <div class="search2">
+                        <span class="text" id="search-placeholder">Search</span>
+                    </div>
+                    <div class="search3">
+                        <button class="search-button">
+                            <img class="img1" src="img/search.svg">
+                        </button>
+                    </div>
+                </div>
+        </div>
+        <div></div>
+        <div></div>
+        <script>
+            const search=document.querySelector("#searchbox");
+            const words=['laptop','powerbank','headphone','kettle',"drafter"];
+            let i=0;
+            setInterval(()=>{
+                i=(i+1)%words.length;
+                search.placeholder=words[i];
+            },1500)
+        </script>
+    </body>
+</html>
