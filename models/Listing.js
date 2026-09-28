@@ -18,7 +18,8 @@ const listingSchema = new mongoose.Schema({
         required: true
     },
     photos: {
-        type: String
+        type: [String],
+        default: []
     },
     category: {
         type: String,

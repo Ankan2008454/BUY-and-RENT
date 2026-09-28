@@ -128,6 +128,13 @@
 }
 
 .image-drop {
+  display: flex;
+  width: 100%;
+  min-height: 150px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   border: 1px dashed var(--line);
   border-radius: var(--radius-sm);
   padding: 30px;
@@ -135,6 +142,25 @@
   color: var(--ink-soft);
   font-size: 0.9rem;
   background: var(--paper-alt);
+  cursor: pointer;
+}
+
+#photos {
+  display: none;
+}
+
+.image-drop.is-dragging {
+  border-color: var(--primary);
+  background: var(--paper);
+}
+
+#photos {
+  display: none;
+}
+
+.image-drop.is-dragging {
+  border-color: var(--primary);
+  background: var(--paper);
 }
 
 /* ---------- Listing detail ---------- */
