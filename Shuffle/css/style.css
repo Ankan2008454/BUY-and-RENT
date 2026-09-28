@@ -7,7 +7,7 @@
 
 :root {
   /* -- Color tokens -- */
-  --paper:      rgb(255, 255, 255);
+  --paper:      white;
   --paper-alt:  white;
   --ink:        #202A25;
   --ink-soft:   #5B655F;

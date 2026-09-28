@@ -2,11 +2,13 @@ require("dotenv").config();
 
 const mongoose = require("mongoose");
 const Listing = require("./models/Listing");
+const User = require("./models/User");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
 const multer = require("multer");
 const express = require("express");
+
 
 const uploadDirectory = path.join(__dirname, "uploads");
 fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -93,7 +95,28 @@ app.get("/api/listings", async (_req, res) => {
         });
     }
 });
-
+app.post("/api/signup",async(req,res)=>{
+    try
+    {
+        const user=new User({
+            name:req.body.name,
+            email:req.body.email,
+            phone:req.body.phone,
+            password:req.body.password
+        })
+        await user.save();
+        res.json({
+            message:"Account created successfully"
+        })
+    }
+    catch(error)
+    {
+        cosole.log(error);
+        res.status(500).json({
+            message:"Failed to create account"
+        })
+    }
+})
 app.listen(5000, () => {
     console.log("Server connected on port 5000");
 });
