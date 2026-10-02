@@ -5,11 +5,11 @@
 /* ---------- Auth card ---------- */
 
 .auth-wrap {
-  min-height: calc(100vh - 140px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 24px;
+    min-height: calc(100vh - 140px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 110px 24px 40px;
 }
 
 .auth-card {
@@ -82,9 +82,9 @@
 /* ---------- Post-ad form ---------- */
 
 .post-ad-wrap {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 40px 24px 70px;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 110px 24px 70px;
 }
 
 .post-ad-wrap h1 { font-size: 1.7rem; margin-bottom: 4px; }

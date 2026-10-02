@@ -84,4 +84,30 @@ if(avatarbtn && accountMenu)
             accountMenu.style.display="block";
         }
     })
+    const logoutbtn=document.querySelector("#logout-btn");
+    if(logoutbtn)
+    {
+            logoutbtn.addEventListener("click",()=>{
+            const popup=document.createElement("div");
+            popup.className="logout-popup"
+            popup.innerHTML=`
+            <div class="logout-box">
+                <h2>logout</h2>
+                <p>Are you sure want to logout?</p>
+                <div class="logout-actions">
+                    <button id="cancel-logout">Cancel</button>
+                    <button id="confirm-logout">Logout</button>
+                </div>
+            </div>
+            `
+            document.body.appendChild(popup);
+            document.querySelector("#cancel-logout").addEventListener("click",()=>{
+                popup.remove();
+            })
+            document.querySelector("#confirm-logout").addEventListener("click",()=>{
+                localStorage.removeItem("loggedInUser")
+                window.location.href="/login.html";
+            })
+        })
+    }
 }
