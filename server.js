@@ -8,6 +8,7 @@ const fs = require("fs");
 const crypto = require("crypto");
 const multer = require("multer");
 const express = require("express");
+const authRoutes=require("./routes/auth");
 
 
 const uploadDirectory = path.join(__dirname, "uploads");
@@ -46,9 +47,10 @@ mongoose
     });
 
 const app = express();
-
 app.use(express.json());
+app.use("/api", authRoutes);
 app.use(express.static(path.join(__dirname, "Shuffle")));
+app.use("/img", express.static(path.join(__dirname, "img")));
 app.use("/uploads", express.static(uploadDirectory));
 
 app.get("/", (_req, res) => {
@@ -114,6 +116,38 @@ app.post("/api/signup",async(req,res)=>{
         cosole.log(error);
         res.status(500).json({
             message:"Failed to create account"
+        })
+    }
+})
+app.post("/api/login",async(req,res)=>{
+    try{
+        const {email,password}=req.body
+        const user=await User.findOne({email});
+        if(!user)
+        {
+            return res.status(404).json({
+                message:"User not found"
+            })
+        }
+        if(user.password!==password)
+        {
+            return res.status(401).json({
+                message:"Incorrect password"
+            })
+        }
+        res.json({
+            message:"Login successful",
+            user:{
+                name:user.name,
+                email:user.email,
+                phone:user.phone
+            }
+        })
+    }catch(error)
+    {
+        console.error(error);
+        res.status(500).json({
+            message:"Server error"
         })
     }
 })

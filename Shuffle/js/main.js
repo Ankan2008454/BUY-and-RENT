@@ -47,3 +47,41 @@ async function loadListing() {
 }
 
 loadListing();
+const authArea=document.querySelector("#auth-area");
+const loggedInUser=localStorage.getItem("loggedInUser");
+if(authArea && loggedInUser)
+{
+    authArea.innerHTML=`
+    <div class="account-area">
+    <button class="avatar-btn" id="avatar-btn">
+        <img src="img/user.svg">
+    </button>
+    <div class="account-menu" id="account-menu">
+    <div class="account-info">
+       <h3>${JSON.parse(loggedInUser).name}</h3>
+       <p>${JSON.parse(loggedInUser).email}</p>
+    </div>
+    <hr>
+    <a href="#">My Listings</a>
+    <a href="#">Settings</a>
+    <button class="logout-btn" id="logout-btn">
+     Logout
+    </button>
+    </div>
+    </div>
+    `
+}
+const avatarbtn=document.querySelector("#avatar-btn");
+const accountMenu=document.querySelector("#account-menu");
+if(avatarbtn && accountMenu)
+{
+    avatarbtn.addEventListener("click",()=>{
+        if(accountMenu.style.display==="block")
+        {
+            accountMenu.style.display="none";
+        }else
+        {
+            accountMenu.style.display="block";
+        }
+    })
+}

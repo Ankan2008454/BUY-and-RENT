@@ -4,14 +4,15 @@ const userSchema=new mongoose.Schema({
         type:String,
         required:true
     },
-    email:{
+    phone:{
         type:String,
         required:true,
         unique:true
     },
-    phone:{
+    email:{
         type:String,
-        required:true
+        required:true,
+        unique:true
     },
     password:{
         type:String,
