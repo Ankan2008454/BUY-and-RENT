@@ -11,7 +11,8 @@ if (signupForm) {
             email: data.get("email"),
             phone: data.get("phone"),
             password: data.get("password"),
-            termsAccepted: data.get("termsAccepted") === "on"
+            termsAccepted: data.get("termsAccepted") === "on",
+            phoneAccuracyAccepted: data.get("phoneAccuracyAccepted") === "on"
         };
 
         submitButton.disabled = true;

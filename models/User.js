@@ -13,6 +13,30 @@ const userSchema=new mongoose.Schema({
     type: Boolean,
     required: true
     },
+    phoneAccuracyAccepted: {
+    type: Boolean,
+    default: false
+    },
+    whatsappOtpConsent: {
+    type: Boolean,
+    default: false
+    },
+    phoneVerifiedAt: {
+    type: Date,
+    default: null
+    },
+    accountSuspendedAt: {
+    type: Date,
+    default: null
+    },
+    passwordChangedAt: {
+        type: Date,
+        default: null
+    },
+    emailVerifiedAt: {
+    type: Date,
+    default: null
+    },
     email:{
         type:String,
         required:true,

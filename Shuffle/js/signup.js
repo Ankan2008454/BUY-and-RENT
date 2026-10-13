@@ -6,12 +6,13 @@ if (signupForm) {
         const message = document.querySelector("#signup-message");
         const submitButton = signupForm.querySelector('button[type="submit"]');
         const data = new FormData(signupForm);
-        const user = {
+        const signup = {
             name: data.get("name"),
             email: data.get("email"),
             phone: data.get("phone"),
             password: data.get("password"),
-            termsAccepted: data.get("termsAccepted") === "on"
+            termsAccepted: data.get("termsAccepted") === "on",
+            phoneAccuracyAccepted: data.get("phoneAccuracyAccepted") === "on"
         };
 
         submitButton.disabled = true;
@@ -20,7 +21,7 @@ if (signupForm) {
             const response = await fetch("/api/signup", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(user)
+                body: JSON.stringify(signup)
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.message || "Could not create your account.");

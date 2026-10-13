@@ -12,8 +12,6 @@ const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const express = require("express");
 const authRoutes=require("./routes/auth");
-//const generateOTP=require("./Shuffle/js/otp.js");
-
 const uploadDirectory = path.join(__dirname, "uploads");
 const isVercel = process.env.VERCEL === "1";
 if (!isVercel) fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -57,7 +55,6 @@ const ensureDatabaseConnection = async () => {
     await databaseConnection;
 };
 
-const otpRoutes = require("./routes/otp");
 app.use(express.json());
 app.use("/api", async (_req, res, next) => {
     try {
@@ -68,7 +65,6 @@ app.use("/api", async (_req, res, next) => {
         res.status(503).json({ message: "Marketplace data is temporarily unavailable. Check the server database configuration." });
     }
 });
-app.use("/api/otp",otpRoutes);
 app.use("/api", authRoutes);
 
 const ADMIN_COOKIE = "shuffle_admin_session";
@@ -95,7 +91,9 @@ const getSessionUser = async (req) => {
     try {
         const session = jwt.verify(token, process.env.JWT_SECRET);
         if (session.role !== "user" || !mongoose.isValidObjectId(session.sub)) return null;
-        return await User.findById(session.sub).select("name email phone");
+        const user = await User.findById(session.sub).select("name email phone accountSuspendedAt passwordChangedAt");
+        if (user?.passwordChangedAt && session.iat * 1000 < user.passwordChangedAt.getTime()) return null;
+        return user;
     } catch (_error) {
         return null;
     }
@@ -107,6 +105,10 @@ const requireUser = async (req, res, next) => {
         if (!user) {
             res.clearCookie(USER_COOKIE, { ...userSessionOptions, maxAge: undefined });
             return res.status(401).json({ message: "Please sign in to post an ad." });
+        }
+        if (user.accountSuspendedAt) {
+            res.clearCookie(USER_COOKIE, { ...userSessionOptions, maxAge: undefined });
+            return res.status(403).json({ message: "This account has been suspended. Contact support if you think this is a mistake." });
         }
         req.user = user;
         next();
@@ -221,6 +223,69 @@ const removeListingPhotos = async (photos = []) => {
     }));
 };
 
+const verifyUserPassword = async (user, password) => {
+    if (typeof password !== "string" || !password || password.length > 200) return false;
+    try {
+        if (await bcrypt.compare(password, user.password)) return true;
+    } catch (_error) {
+        // Older accounts may still have a plaintext password.
+    }
+    return user.password === password;
+};
+
+app.patch("/api/my/account/name", requireUser, async (req, res) => {
+    const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+    if (!name || name.length > 100) return res.status(400).json({ message: "Enter a username up to 100 characters long." });
+    try {
+        await User.updateOne({ _id: req.user._id }, { $set: { name } });
+        res.json({ message: "Username updated.", name });
+    } catch (error) {
+        console.error("Failed to update username:", error);
+        res.status(500).json({ message: "Could not update your username." });
+    }
+});
+
+app.patch("/api/my/account/password", requireUser, async (req, res) => {
+    const { currentPassword, newPassword, confirmPassword } = req.body || {};
+    if (typeof newPassword !== "string" || newPassword.length < 8 || newPassword.length > 200) {
+        return res.status(400).json({ message: "Your new password must be at least 8 characters long." });
+    }
+    if (newPassword !== confirmPassword) return res.status(400).json({ message: "The new passwords do not match." });
+    try {
+        const user = await User.findById(req.user._id).select("password");
+        if (!user || !(await verifyUserPassword(user, currentPassword))) {
+            return res.status(401).json({ message: "Your current password is incorrect." });
+        }
+        const changedAt = new Date(Math.floor(Date.now() / 1000) * 1000);
+        await User.updateOne({ _id: user._id }, { $set: { password: await bcrypt.hash(newPassword, 12), passwordChangedAt: changedAt } });
+        res.clearCookie(USER_COOKIE, { ...userSessionOptions, maxAge: undefined });
+        res.json({ message: "Password updated. Sign in again with your new password.", redirectTo: "/login.html" });
+    } catch (error) {
+        console.error("Failed to update password:", error);
+        res.status(500).json({ message: "Could not update your password." });
+    }
+});
+
+app.delete("/api/my/account", requireUser, async (req, res) => {
+    const { password, confirmation } = req.body || {};
+    if (confirmation !== "DELETE") return res.status(400).json({ message: "Type DELETE to confirm permanent account deletion." });
+    try {
+        const user = await User.findById(req.user._id).select("password");
+        if (!user || !(await verifyUserPassword(user, password))) {
+            return res.status(401).json({ message: "Your password is incorrect. Your account was not deleted." });
+        }
+        const listings = await Listing.find({ seller: req.user._id }).select("photos").lean();
+        await Listing.deleteMany({ seller: req.user._id });
+        await removeListingPhotos(listings.flatMap((listing) => listing.photos || []));
+        await User.deleteOne({ _id: req.user._id });
+        res.clearCookie(USER_COOKIE, { ...userSessionOptions, maxAge: undefined });
+        res.json({ message: "Your account and listings have been permanently deleted.", redirectTo: "/" });
+    } catch (error) {
+        console.error("Failed to delete user account:", error);
+        res.status(500).json({ message: "Could not delete your account. Please try again." });
+    }
+});
+
 app.delete("/api/admin/listings/:id", requireAdmin, async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) {
         return res.status(400).json({ message: "Invalid listing ID" });
@@ -331,6 +396,45 @@ app.get("/api/listings", async (_req, res) => {
     }
 });
 
+app.get("/api/my/listings", requireUser, async (req, res) => {
+    try {
+        const [selling, bought] = await Promise.all([
+            Listing.find({ seller: req.user._id })
+                .sort({ createdAt: -1, _id: -1 })
+                .lean(),
+            Listing.find({ status: "sold", soldTo: req.user._id })
+                .sort({ soldAt: -1, _id: -1 })
+                .populate("seller", "name")
+                .lean()
+        ]);
+        res.json({ selling, bought });
+    } catch (error) {
+        console.error("Failed to fetch user's listings:", error);
+        res.status(500).json({ message: "Could not load your listings." });
+    }
+});
+
+app.patch("/api/my/listings/:id/sold", requireUser, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid listing ID." });
+    }
+    try {
+        const listing = await Listing.findOneAndUpdate(
+            { _id: req.params.id, seller: req.user._id, status: { $in: ["active", null] } },
+            { $set: { status: "sold", soldAt: new Date(), soldTo: null } },
+            { new: true }
+        );
+        if (listing) return res.json({ message: "Your listing is marked as sold." });
+
+        const ownedListing = await Listing.exists({ _id: req.params.id, seller: req.user._id });
+        if (!ownedListing) return res.status(404).json({ message: "Listing not found in your selling list." });
+        return res.status(409).json({ message: "This listing is no longer active." });
+    } catch (error) {
+        console.error("Failed to mark listing sold:", error);
+        return res.status(500).json({ message: "Could not mark this listing as sold." });
+    }
+});
+
 app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
     try {
         const [totalListings, totalUsers, needsReview, listings, users, contactClicks] = await Promise.all([
@@ -345,7 +449,7 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
             User.find()
                 .sort({ createdAt: -1, _id: -1 })
                 .limit(8)
-                .select("name email phone createdAt")
+                .select("name email phone createdAt accountSuspendedAt")
                 .lean(),
             ContactClick.find()
                 .sort({ createdAt: -1, _id: -1 })
@@ -364,6 +468,25 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
     } catch (error) {
         console.error("Failed to fetch admin dashboard:", error);
         res.status(500).json({ message: "Failed to load admin dashboard" });
+    }
+});
+
+app.patch("/api/admin/users/:id/suspension", requireAdmin, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+    }
+    if (typeof req.body?.suspended !== "boolean") {
+        return res.status(400).json({ message: "Choose whether to suspend or restore this account." });
+    }
+    try {
+        const user = await User.findById(req.params.id);
+        if (!user) return res.status(404).json({ message: "User not found" });
+        user.accountSuspendedAt = req.body.suspended ? (user.accountSuspendedAt || new Date()) : null;
+        await user.save();
+        res.json({ message: req.body.suspended ? "Account suspended" : "Account restored" });
+    } catch (error) {
+        console.error("Failed to update account suspension:", error);
+        res.status(500).json({ message: "Failed to update account status" });
     }
 });
 app.get("/api/listings/:id",async(req,res)=>{
@@ -483,6 +606,9 @@ app.post("/api/login",async(req,res)=>{
             return res.status(404).json({
                 message:"User not found"
             })
+        }
+        if (user.accountSuspendedAt) {
+            return res.status(403).json({ message: "This account has been suspended. Contact support if you think this is a mistake." });
         }
         let passwordMatches = false;
         try {

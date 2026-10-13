@@ -4,34 +4,57 @@ const User = require("../models/User");
 
 const router = express.Router();
 
+function normalizeEmail(value) {
+    if (typeof value !== "string") return null;
+    const email = value.trim().toLowerCase();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+}
+
+function normalizePhone(value) {
+    if (typeof value !== "string") return null;
+    let phone = value.trim().replace(/[\s().-]/g, "");
+    if (/^\d{10}$/.test(phone)) phone = `+91${phone}`;
+    else if (/^91\d{10}$/.test(phone)) phone = `+${phone}`;
+    return /^\+[1-9]\d{7,14}$/.test(phone) ? phone : null;
+}
+
 router.post("/signup", async (req, res) => {
     try {
-        const { name, email, phone, password, termsAccepted } = req.body || {};
-        if (![name, email, phone, password].every((value) => typeof value === "string" && value.trim()) || termsAccepted !== true) {
-            return res.status(400).json({ message: "Complete every field and accept the terms to create an account." });
+        const { name, email: inputEmail, phone: inputPhone, password, termsAccepted, phoneAccuracyAccepted } = req.body || {};
+        const email = normalizeEmail(inputEmail);
+        const phone = normalizePhone(inputPhone);
+        if (!email) return res.status(400).json({ message: "Enter a valid email address." });
+        if (!phone) return res.status(400).json({ message: "Enter a valid phone number, such as +91 98765 43210." });
+        if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
+            return res.status(400).json({ message: "Enter your name." });
         }
-        if (password.length < 8 || password.length > 200) {
-            return res.status(400).json({ message: "Password must be between 8 and 200 characters." });
+        if (typeof password !== "string" || password.length < 8 || password.length > 200) {
+            return res.status(400).json({ message: "Password must be at least 8 characters." });
+        }
+        if (termsAccepted !== true || phoneAccuracyAccepted !== true) {
+            return res.status(400).json({ message: "Accept the terms and confirm your phone number is correct to create an account." });
+        }
+        if (await User.exists({ $or: [{ phone }, { email }] })) {
+            return res.status(409).json({ message: "An account with that phone number or email already exists." });
         }
 
         const user = new User({
             name: name.trim(),
-            email: email.trim().toLowerCase(),
-            phone: phone.trim(),
-            termsAccepted,
-            password: await bcrypt.hash(password, 12)
+            email,
+            phone,
+            password: await bcrypt.hash(password, 12),
+            termsAccepted: true,
+            phoneAccuracyAccepted: true,
+            phoneVerifiedAt: null
         });
         await user.save();
-        return res.status(201).json({ message: "Account created successfully. You can now sign in." });
+        return res.status(201).json({ message: "Account created. You can now sign in." });
     } catch (error) {
-        console.error("Signup failed:", error);
         if (error.code === 11000) {
-            const duplicateField = Object.keys(error.keyPattern || {})[0];
-            return res.status(409).json({
-                message: duplicateField === "phone" ? "Phone number already registered." : "Email already registered."
-            });
+            return res.status(409).json({ message: "An account with that phone number or email already exists." });
         }
-        return res.status(500).json({ message: "Signup failed. Please try again." });
+        console.error("Signup failed:", error);
+        return res.status(500).json({ message: "Could not create your account. Please try again." });
     }
 });
 
