@@ -233,6 +233,10 @@ const verifyUserPassword = async (user, password) => {
     return user.password === password;
 };
 
+app.get("/api/my/account", requireUser, (req, res) => {
+    res.set("Cache-Control", "no-store");
+    res.json({ user: { name: req.user.name, email: req.user.email, phone: req.user.phone } });
+});
 app.patch("/api/my/account/name", requireUser, async (req, res) => {
     const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
     if (!name || name.length > 100) return res.status(400).json({ message: "Enter a username up to 100 characters long." });

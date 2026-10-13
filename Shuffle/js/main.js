@@ -294,3 +294,26 @@ if (settingsButton) {
         });
     });
 }
+// Reconcile the account menu with the signed-in session on this hostname.
+// Browser storage and cookies are scoped to an origin, so localStorage alone can be stale.
+if (authArea) {
+    fetch("/api/my/account", { cache: "no-store" })
+        .then(async (response) => {
+            if (response.status === 401 || response.status === 403) {
+                if (localStorage.getItem("loggedInUser")) {
+                    localStorage.removeItem("loggedInUser");
+                    window.location.reload();
+                }
+                return;
+            }
+            if (!response.ok) return;
+            const { user } = await response.json();
+            if (!user) return;
+            const cachedUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+            if (!cachedUser || cachedUser.name !== user.name || cachedUser.email !== user.email) {
+                localStorage.setItem("loggedInUser", JSON.stringify(user));
+                window.location.reload();
+            }
+        })
+        .catch((error) => console.error("Could not check the signed-in account:", error));
+}
