@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2BHK flat near Salt Lake — Shuffle</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/forms.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-row">
+      <a href="index.html" class="wordmark">Shuffle</a>
+      <form class="search-bar" action="/" method="get">
+        <input type="text" name="q" placeholder="Search for anything...">
+        <button type="submit">Search</button>
+      </form>
+      <div class="header-actions">
+        <a href="post-ad.html" class="btn-sell">+ Post Ad</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="detail-wrap">
+
+    <div class="gallery">
+      <img id="main-image" src="assets/images/placeholder.svg" alt="2BHK flat" class="gallery-main">
+      
+
+      <div class="detail-desc">
+        <h2>Description</h2>
+        <p id="listing-description"></p>
+      </div>
+    </div>
+
+    <aside class="side-card">
+      <span class="tag-rent" id="listing-category"></span>
+      <p class="listing-price" id="listing-price"></p>
+      <h1 id="listing-title"></h1>
+      <div class="listing-meta">
+        <span id="listing-location"></span>
+        <span>Just now</span></div>
+
+      <div class="seller-row">
+        <img class="seller-avatar" src="assets/images/seller-avatar.svg" alt="Seller avatar">
+        <div>
+          <p class="seller-name" id="seller-name"></p>
+          <p class="seller-since">Member since 2024</p>
+        </div>
+      </div>
+
+     
+      <button id="show-seller-phone" class="btn btn-outline" type="button">Buy and show mobile no</button>
+      <a id="call-seller" class="btn btn-outline" hidden>Call seller</a>
+      <p id="contact-feedback" class="contact-feedback" role="status" aria-live="polite"></p>
+    </aside>
+
+  </div>
+
+  <div class="section-title">
+    <h2>Similar listings</h2>
+    <span></span>
+  </div>
+
+  <div class="listing-grid" id="similar-listings">
+  
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-row">
+      <div>© 2026 Shuffle</div>
+    </div>
+  </footer>
+  <script src="js/listings.js"></script>
+</body>
+</html>

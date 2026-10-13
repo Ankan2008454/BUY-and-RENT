@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Log in — Chowk</title>
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/forms.css">
+<title>Log in — Shuffle</title>
+<link rel="stylesheet" href="/css/style.css?v=5">
+<link rel="stylesheet" href="/css/forms.css?v=5">
 </head>
 <body>
 
   <header class="site-header">
     <div class="header-row">
-      <a href="index.html" class="wordmark">Shuffle</a>
+      <a href="/index.html" class="wordmark">Shuffle</a>
     </div>
   </header>
 
   <div class="auth-wrap">
     <div class="auth-card">
-      <h1>Welcome back</h1>
-      <p class="sub">Log in to manage your listings and messages.</p>
+      <h1 data-login-title>Welcome back</h1>
+      <p class="sub" data-login-description>Log in to manage your listings and messages.</p>
 
       <form id="login-form">
         <div class="field">
@@ -29,10 +29,11 @@
           <label for="password">Password</label>
           <input type="password" id="password" name="password" placeholder="••••••••">
         </div>
-        <button type="submit" class="btn btn-primary">Log in</button>
+        <button type="submit" class="btn btn-primary" data-login-submit>Log in</button>
       </form>
+      <p id="login-message" role="status" aria-live="polite"></p>
 
-      <p class="auth-switch">New to Shuffle? <a href="signup.html">Create an account</a></p>
+      <p class="auth-switch" data-marketplace-switch>New to Shuffle? <a href="/signup.html">Create an account</a></p>
     </div>
   </div>
 
@@ -42,6 +43,6 @@
     </div>
   </footer>
 
-  <script src="js/auth.js"></script>
+  <script src="/js/auth.js?v=5" defer></script>
 </body>
 </html>

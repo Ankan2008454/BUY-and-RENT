@@ -15,6 +15,7 @@
       <a class="active" href="#overview">Overview</a>
       <a href="#listings">Listings</a>
       <a href="#users">Users</a>
+      <a href="#contact-activity">Contact activity</a>
     </nav>
     <a class="back-link" href="index.html">← Back to marketplace</a>
   </aside>
@@ -25,7 +26,7 @@
         <p class="eyebrow">MARKETPLACE CONTROL</p>
         <h1>Admin dashboard</h1>
       </div>
-      <span class="admin-user">Admin account</span>
+      <button class="admin-user admin-signout" type="button" data-admin-signout>Sign out</button>
     </header>
 
     <section id="overview" class="admin-section">
@@ -34,22 +35,22 @@
           <p class="eyebrow">OVERVIEW</p>
           <h2>Marketplace at a glance</h2>
         </div>
-        <p class="section-note">Live totals will appear here when we connect the database.</p>
+        <p class="section-note" data-dashboard-message role="status" aria-live="polite">Loading marketplace data…</p>
       </div>
       <div class="stat-grid">
         <article class="stat-card">
           <p>Total listings</p>
-          <strong>—</strong>
+          <strong data-total-listings>—</strong>
           <span>All ads posted on Shuffle</span>
         </article>
         <article class="stat-card">
           <p>Registered users</p>
-          <strong>—</strong>
+          <strong data-total-users>—</strong>
           <span>Marketplace accounts</span>
         </article>
         <article class="stat-card">
           <p>Needs review</p>
-          <strong>—</strong>
+          <strong data-needs-review>—</strong>
           <span>Listings flagged for attention</span>
         </article>
       </div>
@@ -67,10 +68,10 @@
         <div class="table-scroll">
           <table>
             <thead>
-              <tr><th>Listing</th><th>Category</th><th>Price</th><th>Location</th><th>Status</th><th>Action</th></tr>
+              <tr><th>Listing</th><th>Category</th><th>Price</th><th>Location</th><th>Status</th><th>Actions</th></tr>
             </thead>
-            <tbody>
-              <tr><td colspan="6" class="empty-state">Listings will load here from the server.</td></tr>
+            <tbody data-listings-body>
+              <tr><td colspan="6" class="empty-state">Loading listings…</td></tr>
             </tbody>
           </table>
         </div>
@@ -89,15 +90,37 @@
         <div class="table-scroll">
           <table>
             <thead>
-              <tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th></tr>
+              <tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Actions</th></tr>
             </thead>
-            <tbody>
-              <tr><td colspan="4" class="empty-state">User accounts will load here from the server.</td></tr>
+            <tbody data-users-body>
+              <tr><td colspan="5" class="empty-state">Loading users…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="contact-activity" class="admin-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">BUYER INTEREST</p>
+          <h2>Phone and call activity</h2>
+        </div>
+        <p class="section-note">Recent phone reveals and call button clicks</p>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Buyer</th><th>Listing</th><th>Action</th><th>Time</th></tr>
+            </thead>
+            <tbody data-contact-clicks-body>
+              <tr><td colspan="4" class="empty-state">Loading contact activity…</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
   </main>
+  <script src="js/admin.js" defer></script>
 </body>
 </html>

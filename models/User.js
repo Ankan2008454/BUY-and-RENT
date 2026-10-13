@@ -9,6 +9,10 @@ const userSchema=new mongoose.Schema({
         required:true,
         unique:true
     },
+    termsAccepted: {
+    type: Boolean,
+    required: true
+    },
     email:{
         type:String,
         required:true,

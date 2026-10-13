@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sign up — Shuffle</title>
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/forms.css">
+<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/forms.css?v=5">
 </head>
 <body>
 
@@ -23,19 +23,27 @@
       <form id="signup-form">
         <div class="field">
           <label for="name">Full name</label>
-          <input type="text" id="name" name="name" placeholder="Your name">
+          <input type="text" id="name" name="name" placeholder="Your name" required>
         </div>
         <div class="field">
           <label for="email">Email</label>
-          <input type="text" id="email" name="email" placeholder="you@example.com">
+          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
         </div>
         <div class="field">
           <label for="phone">Phone</label>
-          <input type="text" id="phone" name="phone" placeholder="xxxxxxxxxx">
+          <input type="tel" id="phone" name="phone" placeholder="xxxxxxxxxx" autocomplete="tel" required>
+          <div class="terms-check">
+    <label>
+        <input type="checkbox" id="phone-consent" name="termsAccepted" required>
+        I agree to the Terms & Conditions and understand that my
+    mobile number may be shared with buyers to contact me
+    regarding my listings.
+    </label>
+</div>
         </div>
         <div class="field">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="••••••••">
+          <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="new-password" minlength="8" required>
         </div>
         <button type="submit" class="btn btn-primary">Sign up</button>
         <p id="signup-message"></p>
@@ -51,6 +59,6 @@
     </div>
   </footer>
 
-  <script src="js/auth.js"></script>
+  <script src="js/signup.js?v=5" defer></script>
 </body>
 </html>

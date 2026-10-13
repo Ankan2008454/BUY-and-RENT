@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign up — Shuffle</title>
+<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/forms.css?v=5">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-row">
+      <a href="index.html" class="wordmark">Shuffle</a>
+    </div>
+  </header>
+
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>Create your account</h1>
+      <p class="sub">Start buying, selling and renting in minutes.</p>
+
+      <form id="signup-form">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" placeholder="Your name" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" name="phone" placeholder="xxxxxxxxxx" autocomplete="tel" required>
+          <div class="terms-check">
+    <label>
+        <input type="checkbox" id="phone-consent" name="termsAccepted" required>
+        I agree to the Terms & Conditions and understand that my
+    mobile number may be shared with buyers to contact me
+    regarding my listings.
+    </label>
+</div>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="new-password" minlength="8" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Sign up</button>
+        <p id="signup-message"></p>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-row">
+      <div>© 2026 Chowk</div>
+    </div>
+  </footer>
+
+  <script src="js/signup.js?v=5" defer></script>
+</body>
+</html>

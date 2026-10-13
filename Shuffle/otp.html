@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - Chowk</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="otp-container">
+
+        <div class="otp-card">
+
+            <h1>Verify OTP</h1>
+
+            <p class="otp-message">
+                Enter the 6-digit OTP sent to your phone number.
+            </p>
+
+            <form id="otp-form">
+
+                <div class="otp-inputs">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                </div>
+
+                <button type="submit" class="verify-btn">
+                    Verify OTP
+                </button>
+
+            </form>
+
+            <p class="resend-text">
+                Didn't receive the OTP?
+                <button type="button" id="resend-btn">Resend OTP</button>
+            </p>
+
+            <p id="otp-message"></p>
+
+        </div>
+
+    </div>
+    <script src=""></script>
+    
+</body>
+</html>
+

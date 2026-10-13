@@ -3,19 +3,23 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const Listing = require("./models/Listing");
 const User = require("./models/User");
+const ContactClick = require("./models/ContactClick");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const express = require("express");
 const authRoutes=require("./routes/auth");
-
+//const generateOTP=require("./Shuffle/js/otp.js");
 
 const uploadDirectory = path.join(__dirname, "uploads");
-fs.mkdirSync(uploadDirectory, { recursive: true });
+const isVercel = process.env.VERCEL === "1";
+if (!isVercel) fs.mkdirSync(uploadDirectory, { recursive: true });
 
 const upload = multer({
-    storage: multer.diskStorage({
+    storage: isVercel ? multer.memoryStorage() : multer.diskStorage({
         destination: (_req, _file, callback) => {
             callback(null, uploadDirectory);
         },
@@ -33,22 +37,225 @@ const upload = multer({
     },
     limits: {
         files: 8,
-        fileSize: 10 * 1024 * 1024
+        fileSize: isVercel ? 4 * 1024 * 1024 : 10 * 1024 * 1024
     }
 });
 
-mongoose
-    .connect(process.env.MONGO_URI)
-    .then(() => {
-        console.log("MongoDB connected successfully");
-    })
-    .catch((error) => {
-        console.error("MongoDB connection error:", error);
-    });
-
 const app = express();
+let databaseConnection;
+const ensureDatabaseConnection = async () => {
+    if (mongoose.connection.readyState === 1) return;
+    if (!process.env.MONGO_URI) throw new Error("MONGO_URI is not configured");
+    if (!databaseConnection) {
+        databaseConnection = mongoose.connect(process.env.MONGO_URI)
+            .then(() => console.log("MongoDB connected successfully"))
+            .catch((error) => {
+                databaseConnection = null;
+                throw error;
+            });
+    }
+    await databaseConnection;
+};
+
+const otpRoutes = require("./routes/otp");
 app.use(express.json());
+app.use("/api", async (_req, res, next) => {
+    try {
+        await ensureDatabaseConnection();
+        next();
+    } catch (error) {
+        console.error("MongoDB connection error:", error.message);
+        res.status(503).json({ message: "Marketplace data is temporarily unavailable. Check the server database configuration." });
+    }
+});
+app.use("/api/otp",otpRoutes);
 app.use("/api", authRoutes);
+
+const ADMIN_COOKIE = "shuffle_admin_session";
+const USER_COOKIE = "shuffle_user_session";
+const adminSessionOptions = {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 8 * 60 * 60 * 1000
+};
+const userSessionOptions = { ...adminSessionOptions };
+
+const readCookie = (req, cookieName) => {
+    const cookieHeader = req.headers.cookie || "";
+    const cookie = cookieHeader.split(";").map((part) => part.trim())
+        .find((part) => part.startsWith(`${cookieName}=`));
+    return cookie ? decodeURIComponent(cookie.slice(cookieName.length + 1)) : null;
+};
+
+const getSessionUser = async (req) => {
+    const token = readCookie(req, USER_COOKIE);
+    if (!token || !process.env.JWT_SECRET) return null;
+    try {
+        const session = jwt.verify(token, process.env.JWT_SECRET);
+        if (session.role !== "user" || !mongoose.isValidObjectId(session.sub)) return null;
+        return await User.findById(session.sub).select("name email phone");
+    } catch (_error) {
+        return null;
+    }
+};
+
+const requireUser = async (req, res, next) => {
+    try {
+        const user = await getSessionUser(req);
+        if (!user) {
+            res.clearCookie(USER_COOKIE, { ...userSessionOptions, maxAge: undefined });
+            return res.status(401).json({ message: "Please sign in to post an ad." });
+        }
+        req.user = user;
+        next();
+    } catch (error) {
+        console.error("Failed to check user session:", error);
+        res.status(500).json({ message: "Unable to verify your sign-in." });
+    }
+};
+
+const requireAdmin = (req, res, next) => {
+    const token = readCookie(req, ADMIN_COOKIE);
+    if (!token || !process.env.JWT_SECRET) {
+        return res.status(401).json({ message: "Admin sign-in required" });
+    }
+
+    try {
+        const session = jwt.verify(token, process.env.JWT_SECRET);
+        if (session.role !== "admin") throw new Error("Invalid admin role");
+        next();
+    } catch (_error) {
+        res.clearCookie(ADMIN_COOKIE, { ...adminSessionOptions, maxAge: undefined });
+        res.status(401).json({ message: "Admin session expired. Please sign in again." });
+    }
+};
+
+app.get("/admin", (req, res) => {
+    if (req.query.mode === "100404") {
+        return res.sendFile(path.join(__dirname, "Shuffle", "login.html"));
+    }
+    res.redirect("/admin.html");
+});
+app.get("/admin.html", (req, res) => {
+    const token = readCookie(req, ADMIN_COOKIE);
+    try {
+        if (token && process.env.JWT_SECRET && jwt.verify(token, process.env.JWT_SECRET).role === "admin") {
+            return res.sendFile(path.join(__dirname, "Shuffle", "admin.html"));
+        }
+    } catch (_error) {
+        // Invalid or expired sessions are sent to the sign-in form.
+    }
+    res.redirect("/admin?mode=100404");
+});
+app.get("/post-ad.html", async (req, res) => {
+    try {
+        await ensureDatabaseConnection();
+        if (!(await getSessionUser(req))) {
+            return res.redirect("/login.html?next=%2Fpost-ad.html");
+        }
+        res.sendFile(path.join(__dirname, "Shuffle", "post-ad.html"));
+    } catch (error) {
+        console.error("Failed to check sign-in before posting:", error);
+        res.redirect("/login.html?next=%2Fpost-ad.html");
+    }
+});
+
+app.post("/api/admin/signin", async (req, res) => {
+    const { email, password } = req.body || {};
+    if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD_HASH || !process.env.JWT_SECRET) {
+        return res.status(503).json({ message: "Admin credentials are not configured on the server." });
+    }
+    if (typeof email !== "string" || typeof password !== "string" || password.length > 200) {
+        return res.status(400).json({ message: "Enter a valid email and password." });
+    }
+
+    try {
+        const emailMatches = email.trim().toLowerCase() === process.env.ADMIN_EMAIL.trim().toLowerCase();
+        const passwordMatches = await bcrypt.compare(password, process.env.ADMIN_PASSWORD_HASH);
+        if (!emailMatches || !passwordMatches) {
+            return res.status(401).json({ message: "Incorrect admin email or password." });
+        }
+
+        const token = jwt.sign({ role: "admin" }, process.env.JWT_SECRET, { expiresIn: "8h" });
+        res.cookie(ADMIN_COOKIE, token, adminSessionOptions);
+        res.json({ message: "Signed in", redirectTo: "/admin.html" });
+    } catch (error) {
+        console.error("Admin sign-in failed:", error);
+        res.status(500).json({ message: "Unable to sign in right now." });
+    }
+});
+
+app.post("/api/admin/signout", (_req, res) => {
+    res.clearCookie(ADMIN_COOKIE, { ...adminSessionOptions, maxAge: undefined });
+    res.json({ redirectTo: "/admin?mode=100404" });
+});
+
+app.post("/api/logout", (_req, res) => {
+    res.clearCookie(USER_COOKIE, { ...userSessionOptions, maxAge: undefined });
+    res.json({ message: "Signed out" });
+});
+
+const removeListingPhotos = async (photos = []) => {
+    const uploadRoot = path.resolve(uploadDirectory);
+    await Promise.all(photos.map(async (photo) => {
+        if (typeof photo === "string" && photo.startsWith("https://") && photo.includes(".blob.vercel-storage.com/")) {
+            try {
+                const { del } = require("@vercel/blob");
+                await del(photo);
+            } catch (error) {
+                console.error("Failed to remove listing photo from Blob:", error);
+            }
+            return;
+        }
+        if (typeof photo !== "string" || !photo.startsWith("/uploads/")) return;
+        const filename = path.basename(photo);
+        const filePath = path.resolve(uploadRoot, filename);
+        if (!filePath.startsWith(`${uploadRoot}${path.sep}`)) return;
+        try {
+            await fs.promises.unlink(filePath);
+        } catch (error) {
+            if (error.code !== "ENOENT") console.error("Failed to remove listing photo:", error);
+        }
+    }));
+};
+
+app.delete("/api/admin/listings/:id", requireAdmin, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid listing ID" });
+    }
+    try {
+        const listing = await Listing.findById(req.params.id).select("photos");
+        if (!listing) return res.status(404).json({ message: "Listing not found" });
+        await ContactClick.deleteMany({ listing: listing._id });
+        await Listing.deleteOne({ _id: listing._id });
+        await removeListingPhotos(listing.photos);
+        res.json({ message: "Listing deleted" });
+    } catch (error) {
+        console.error("Failed to delete listing:", error);
+        res.status(500).json({ message: "Failed to delete listing" });
+    }
+});
+
+app.delete("/api/admin/users/:id", requireAdmin, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+    }
+    try {
+        const user = await User.findById(req.params.id).select("_id");
+        if (!user) return res.status(404).json({ message: "User not found" });
+        const listings = await Listing.find({ seller: user._id }).select("photos").lean();
+        await Listing.deleteMany({ seller: user._id });
+        await user.deleteOne();
+        await removeListingPhotos(listings.flatMap((listing) => listing.photos || []));
+        res.json({ message: "User and their listings deleted" });
+    } catch (error) {
+        console.error("Failed to delete user:", error);
+        res.status(500).json({ message: "Failed to delete user" });
+    }
+});
+
 app.use(express.static(path.join(__dirname, "Shuffle")));
 app.use("/img", express.static(path.join(__dirname, "img")));
 app.use("/uploads", express.static(uploadDirectory));
@@ -57,16 +264,40 @@ app.get("/", (_req, res) => {
     res.sendFile(path.join(__dirname, "Shuffle", "index.html"));
 });
 
-app.post("/api/post", upload.array("photos", 8), async (req, res) => {
+app.post("/api/post", requireUser, upload.array("photos", 8), async (req, res) => {
+    const uploadedBlobUrls = [];
     try {
+        const files = req.files || [];
+        if (isVercel && files.reduce((total, file) => total + file.size, 0) > 4 * 1024 * 1024) {
+            return res.status(413).json({ message: "Please keep all selected photos under 4 MB total on Vercel." });
+        }
+        let photos;
+        if (isVercel) {
+            if (!process.env.BLOB_READ_WRITE_TOKEN) {
+                return res.status(503).json({ message: "Photo storage is not configured. Add BLOB_READ_WRITE_TOKEN to Vercel." });
+            }
+            const { put } = require("@vercel/blob");
+            photos = [];
+            for (const file of files) {
+                const extension = path.extname(file.originalname).toLowerCase() || ".jpg";
+                const blob = await put(`listings/${crypto.randomUUID()}${extension}`, file.buffer, {
+                    access: "public",
+                    contentType: file.mimetype
+                });
+                photos.push(blob.url);
+                uploadedBlobUrls.push(blob.url);
+            }
+        } else {
+            photos = files.map((file) => `/uploads/${file.filename}`);
+        }
+
         const listing = new Listing({
             title: req.body.title,
             price: req.body.price,
             location: req.body.location,
             description: req.body.description,
-            photos: (req.files || []).map(
-                (file) => `/uploads/${file.filename}`
-            ),
+            seller: req.user._id,
+            photos,
             category: req.body.category
         });
 
@@ -78,6 +309,7 @@ app.post("/api/post", upload.array("photos", 8), async (req, res) => {
         });
     } catch (error) {
         console.error("Failed to save ad:", error);
+        if (uploadedBlobUrls.length) await removeListingPhotos(uploadedBlobUrls);
 
         res.status(500).json({
             message: "Failed to save ad"
@@ -87,7 +319,8 @@ app.post("/api/post", upload.array("photos", 8), async (req, res) => {
 
 app.get("/api/listings", async (_req, res) => {
     try {
-        const listings = await Listing.find();
+        const listings = await Listing.find({ status: { $in: ["active", null] } })
+            .sort({ createdAt: -1, _id: -1 });
         res.json(listings);
     } catch (error) {
         console.error("Failed to fetch listings:", error);
@@ -97,44 +330,185 @@ app.get("/api/listings", async (_req, res) => {
         });
     }
 });
-app.post("/api/signup",async(req,res)=>{
-    try
-    {
-        const user=new User({
-            name:req.body.name,
-            email:req.body.email,
-            phone:req.body.phone,
-            password:req.body.password
-        })
-        await user.save();
+
+app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
+    try {
+        const [totalListings, totalUsers, needsReview, listings, users, contactClicks] = await Promise.all([
+            Listing.countDocuments(),
+            User.countDocuments(),
+            Listing.countDocuments({ status: "pending" }),
+            Listing.find()
+                .sort({ createdAt: -1, _id: -1 })
+                .limit(8)
+                .select("title category price location status createdAt")
+                .lean(),
+            User.find()
+                .sort({ createdAt: -1, _id: -1 })
+                .limit(8)
+                .select("name email phone createdAt")
+                .lean(),
+            ContactClick.find()
+                .sort({ createdAt: -1, _id: -1 })
+                .limit(20)
+                .populate("listing", "title")
+                .populate("buyer", "name email phone")
+                .lean()
+        ]);
+
         res.json({
-            message:"Account created successfully"
-        })
+            stats: { totalListings, totalUsers, needsReview },
+            listings,
+            users,
+            contactClicks
+        });
+    } catch (error) {
+        console.error("Failed to fetch admin dashboard:", error);
+        res.status(500).json({ message: "Failed to load admin dashboard" });
+    }
+});
+app.get("/api/listings/:id",async(req,res)=>{
+    try{
+        const listing=await Listing.findById(req.params.id).populate("seller", "name");
+        if(!listing)
+        {
+            return res.status(404).json({
+                message:"Listing not found"
+            })
+        }
+        const viewer = await getSessionUser(req);
+        const listingData = listing.toObject();
+        delete listingData.soldTo;
+        res.json({
+            ...listingData,
+            purchasedByViewer: Boolean(viewer && listing.soldTo?.equals(viewer._id))
+        });
     }
     catch(error)
     {
-        cosole.log(error);
+        console.error("Failed to fetch listing:",error)
         res.status(500).json({
-            message:"Failed to create account"
+            message:"Failed to fetch lising"
         })
     }
 })
+app.post("/api/listings/:id/contact-click", async (req, res) => {
+    const { action } = req.body || {};
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid listing ID" });
+    }
+    if (!["show_phone", "call"].includes(action)) {
+        return res.status(400).json({ message: "Invalid contact action" });
+    }
+    try {
+        const listing = await Listing.findById(req.params.id).populate("seller", "name phone");
+        if (!listing) return res.status(404).json({ message: "Listing not found" });
+        const buyer = await getSessionUser(req);
+        await ContactClick.create({
+            listing: listing._id,
+            buyer: buyer?._id || null,
+            action
+        });
+        res.json({
+            sellerName: listing.seller?.name || "Seller",
+            phone: listing.seller?.phone || null
+        });
+    } catch (error) {
+        console.error("Failed to record contact click:", error);
+        res.status(500).json({ message: "Could not record this contact action" });
+    }
+});
+app.post("/api/listings/:id/purchase", requireUser, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid listing ID" });
+    }
+    try {
+        const current = await Listing.findById(req.params.id).populate("seller", "name phone");
+        if (!current) return res.status(404).json({ message: "Listing not found" });
+        if (current.status === "sold") {
+            if (current.soldTo?.equals(req.user._id)) {
+                return res.json({
+                    message: "Purchase already confirmed",
+                    buyerName: req.user.name,
+                    listingTitle: current.title,
+                    sellerName: current.seller?.name || "Seller",
+                    phone: current.seller?.phone || null
+                });
+            }
+            return res.status(409).json({ message: "This item has already been sold." });
+        }
+        if (current.seller?._id?.equals(req.user._id)) {
+            return res.status(403).json({ message: "You cannot buy your own listing." });
+        }
+        if (!current.seller) {
+            return res.status(409).json({ message: "Seller details are unavailable for this item." });
+        }
+
+        const purchased = await Listing.findOneAndUpdate(
+            { _id: current._id, status: { $in: ["active", null] }, seller: { $ne: req.user._id } },
+            { $set: { status: "sold", soldTo: req.user._id, soldAt: new Date() } },
+            { new: true }
+        ).populate("seller", "name phone");
+        if (!purchased) {
+            return res.status(409).json({ message: "This item is no longer available." });
+        }
+
+        try {
+            await ContactClick.create({ listing: purchased._id, buyer: req.user._id, action: "purchase_confirmed" });
+        } catch (logError) {
+            console.error("Purchase was recorded, but its activity log failed:", logError);
+        }
+
+        res.json({
+            message: "Purchase confirmed",
+            buyerName: req.user.name,
+            listingTitle: purchased.title,
+            sellerName: purchased.seller?.name || "Seller",
+            phone: purchased.seller?.phone || null
+        });
+    } catch (error) {
+        console.error("Failed to confirm purchase:", error);
+        res.status(500).json({ message: "Could not complete this purchase." });
+    }
+});
 app.post("/api/login",async(req,res)=>{
     try{
-        const {email,password}=req.body
-        const user=await User.findOne({email});
+        const {email,password}=req.body || {};
+        if (typeof email !== "string" || typeof password !== "string") {
+            return res.status(400).json({ message: "Enter your email and password." });
+        }
+        const normalizedEmail = email.trim().toLowerCase();
+        const user=await User.findOne({email: normalizedEmail});
         if(!user)
         {
             return res.status(404).json({
                 message:"User not found"
             })
         }
-        if(user.password!==password)
-        {
+        let passwordMatches = false;
+        try {
+            passwordMatches = await bcrypt.compare(password, user.password);
+        } catch (_error) {
+            // Older accounts stored plaintext passwords; migrate them after a successful sign-in.
+        }
+        if (!passwordMatches && user.password === password) {
+            passwordMatches = true;
+            user.password = await bcrypt.hash(password, 12);
+            await User.updateOne({ _id: user._id }, { $set: { password: user.password } });
+        }
+        if(!passwordMatches) {
             return res.status(401).json({
                 message:"Incorrect password"
             })
         }
+        if (!process.env.JWT_SECRET) {
+            return res.status(503).json({ message: "Sign-in sessions are not configured on the server." });
+        }
+        const sessionToken = jwt.sign(
+            { sub: user._id.toString(), role: "user" },
+            process.env.JWT_SECRET,
+            { expiresIn: "8h" }
+        );
+        res.cookie(USER_COOKIE, sessionToken, userSessionOptions);
         res.json({
             message:"Login successful",
             user:{
@@ -143,14 +517,34 @@ app.post("/api/login",async(req,res)=>{
                 phone:user.phone
             }
         })
-    }catch(error)
-    {
-        console.error(error);
-        res.status(500).json({
-            message:"Server error"
+    }catch (error) {
+    console.error("Actual error while saving listing:", error);
+
+    res.status(500).json({
+        message: "Failed to save ad"
+    });
+}
+})
+/*app.post("/api/send-otp",(req,res)=>{
+    const{phone}=req.body;
+    if(!phone){
+        return res.status(400).json({
+            success:false,
+            message:"Phone number is required"
         })
     }
+    const otp=generateOTP();
+    console.log("OTP:",otp);
+    res.json({
+        success:true,
+        message:"OTP generated successfully"
+    })
 })
-app.listen(5000, () => {
-    console.log("Server connected on port 5000");
-});
+    */
+   
+if (require.main === module) {
+    const port = process.env.PORT || 5000;
+    app.listen(port, () => console.log(`Server connected on port ${port}`));
+}
+
+module.exports = app;

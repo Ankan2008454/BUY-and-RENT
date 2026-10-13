@@ -24,8 +24,27 @@ const listingSchema = new mongoose.Schema({
     category: {
         type: String,
         required: true
-    }
-});
+    },
+    status: {
+        type: String,
+        enum: ["active", "pending", "rejected", "sold"],
+        default: "active"
+    },
+    soldTo: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null
+    },
+    soldAt: {
+        type: Date,
+        default: null
+    },
+    seller: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+}
+}, { timestamps: true });
 
 const Listing = mongoose.model("Listing", listingSchema);
 
