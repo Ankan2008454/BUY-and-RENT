@@ -9,6 +9,7 @@ if(loginForm)
         new URLSearchParams(window.location.search).get("mode") === "100404";
     const requestedNext = new URLSearchParams(window.location.search).get("next") || "";
     const returnToPostAd = requestedNext === "/post-ad.html";
+    const returnToMyListings = requestedNext === "/my-listings.html";
     const returnToListing = /^\/listing-detail\.html\?id=[a-f\d]{24}$/i.test(requestedNext);
     if (adminSignIn) {
         document.querySelector("[data-login-title]").textContent = "Admin sign in";
@@ -19,10 +20,12 @@ if(loginForm)
         document.querySelector("#email").autocomplete = "username";
         document.querySelector("#password").autocomplete = "current-password";
     }
-    if (returnToPostAd || returnToListing) {
+    if (returnToPostAd || returnToMyListings || returnToListing) {
         document.querySelector("[data-login-description]").textContent = returnToPostAd
             ? "Sign in to post your ad."
-            : "Sign in to confirm your purchase.";
+            : returnToMyListings
+                ? "Sign in to manage your listings and purchases."
+                : "Sign in to confirm your purchase.";
     }
 
     loginForm.addEventListener("submit",async(event)=>{
@@ -49,7 +52,7 @@ if(loginForm)
                 return;
             }
             localStorage.setItem("loggedInUser", JSON.stringify(result.user));
-            window.location.href = (returnToPostAd || returnToListing) ? requestedNext : "/";
+            window.location.href = (returnToPostAd || returnToMyListings || returnToListing) ? requestedNext : "/";
         } catch (error) {
             if (message) message.textContent = error.message || "Could not sign in. Please try again.";
             else window.alert(error.message || "Could not sign in. Please try again.");

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin dashboard — Shuffle</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body class="admin-body">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="index.html">Shuffle<span>ADMIN</span></a>
+    <nav class="admin-nav" aria-label="Admin navigation">
+      <a class="active" href="#overview">Overview</a>
+      <a href="#listings">Listings</a>
+      <a href="#users">Users</a>
+      <a href="#contact-activity">Contact activity</a>
+    </nav>
+    <a class="back-link" href="index.html">← Back to marketplace</a>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <div>
+        <p class="eyebrow">MARKETPLACE CONTROL</p>
+        <h1>Admin dashboard</h1>
+      </div>
+      <button class="admin-user admin-signout" type="button" data-admin-signout>Sign out</button>
+    </header>
+
+    <section id="overview" class="admin-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">OVERVIEW</p>
+          <h2>Marketplace at a glance</h2>
+        </div>
+        <p class="section-note" data-dashboard-message role="status" aria-live="polite">Loading marketplace data…</p>
+      </div>
+      <div class="stat-grid">
+        <article class="stat-card">
+          <p>Total listings</p>
+          <strong data-total-listings>—</strong>
+          <span>All ads posted on Shuffle</span>
+        </article>
+        <article class="stat-card">
+          <p>Registered users</p>
+          <strong data-total-users>—</strong>
+          <span>Marketplace accounts</span>
+        </article>
+        <article class="stat-card">
+          <p>Needs review</p>
+          <strong data-needs-review>—</strong>
+          <span>Listings flagged for attention</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="listings" class="admin-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">CONTENT</p>
+          <h2>Recent listings</h2>
+        </div>
+        <a class="text-link" href="#listings">View all listings</a>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Listing</th><th>Category</th><th>Price</th><th>Location</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody data-listings-body>
+              <tr><td colspan="6" class="empty-state">Loading listings…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="users" class="admin-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ACCOUNTS</p>
+          <h2>Recent users</h2>
+        </div>
+        <a class="text-link" href="#users">View all users</a>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+                <tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Account</th><th>Actions</th></tr>
+            </thead>
+            <tbody data-users-body>
+              <tr><td colspan="6" class="empty-state">Loading users…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="contact-activity" class="admin-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">BUYER INTEREST</p>
+          <h2>Phone and call activity</h2>
+        </div>
+        <p class="section-note">Recent phone reveals and call button clicks</p>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Buyer</th><th>Listing</th><th>Action</th><th>Time</th></tr>
+            </thead>
+            <tbody data-contact-clicks-body>
+              <tr><td colspan="4" class="empty-state">Loading contact activity…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="js/admin.js" defer></script>
+</body>
+</html>

@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sign up — Shuffle</title>
-<link rel="stylesheet" href="css/style.css?v=5">
-<link rel="stylesheet" href="css/forms.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/forms.css?v=6">
 </head>
 <body>
 
@@ -30,23 +30,16 @@
           <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
         </div>
         <div class="field">
-          <label for="phone">Phone</label>
-          <input type="tel" id="phone" name="phone" placeholder="xxxxxxxxxx" autocomplete="tel" required>
-          <div class="terms-check">
-    <label>
-        <input type="checkbox" id="phone-consent" name="termsAccepted" required>
-        I agree to the Terms &amp; Conditions and understand that my phone number may be shared with buyers regarding my listings.
-    </label>
-</div>
-<div class="terms-check">
-    <label><input type="checkbox" name="phoneAccuracyAccepted" required>
-        I confirm this is my correct phone number. Providing a false number may result in my account being suspended.
-    </label>
-</div>
+          <label for="phone">Phone number</label>
+          <input type="tel" id="phone" name="phone" placeholder="+91 98765 43210" autocomplete="tel" required>
         </div>
         <div class="field">
           <label for="password">Password</label>
           <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="new-password" minlength="8" required>
+        </div>
+        <div class="signup-consents">
+          <label><input type="checkbox" name="termsAccepted" required> I agree to the Terms &amp; Conditions and understand that my number may be shared with buyers regarding my listings.</label>
+          <label><input type="checkbox" name="phoneAccuracyAccepted" required> I confirm this is my correct phone number. Providing a false number may result in my account being suspended.</label>
         </div>
         <button type="submit" class="btn btn-primary">Sign up</button>
         <p id="signup-message"></p>
@@ -62,6 +55,6 @@
     </div>
   </footer>
 
-  <script src="js/signup.js?v=5" defer></script>
+  <script src="js/signup.js?v=8" defer></script>
 </body>
 </html>

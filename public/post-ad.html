@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post an Ad — Shuffle</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/forms.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-row">
+      <a href="index.html" class="wordmark">Shuffle</a>
+      <div id="auth-area">
+    <a href="login.html" aria-label="Log in">
+        <span>Login</span>
+    </a>
+</div>
+    </div>
+  </header>
+
+  <div class="post-ad-wrap">
+    <h1>Post your ad</h1>
+    <p class="sub">Fill in the details below — it takes less than 2 minutes.</p>
+
+    <form id="post-ad-form">
+
+      <div class="form-section">
+        <h2>What are you listing?</h2>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" name="category" required>
+            <option value="">Select a category</option>
+            <option>Electronics</option>
+            <option>Furniture</option>
+            <option>Vehicles</option>
+            <option>Mobiles</option>
+            <option>Fashion</option>
+            <option>Books</option>
+          </select>
+        </div>
+        <div class="type-toggle">
+          <label>
+            <input type="radio" name="listing_type" value="sale" checked>
+            <span>For Sale</span>
+          </label>
+          <label>
+            <input type="radio" name="listing_type" value="rent">
+            <span>For Rent</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2>Details</h2>
+        <div class="field">
+          <label for="title">Ad title</label>
+          <input type="text" id="title" name="title" placeholder="e.g. Study table with chair" required>
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="5" placeholder="Describe the item's condition, age, and any details a buyer would want to know." required></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="price">Price (₹)</label>
+            <input type="number" id="price" name="price" placeholder="0" min="0" required>
+          </div>
+          <div class="field">
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location" placeholder="Hall-No" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2>Photos</h2>
+        <label for="photos" class="image-drop">
+          <span>Drag photos here, or click to upload</span>
+          <span>(up to 8 images, 4 MB total)</span>
+        </label>
+        <input type="file" id="photos" name="photos" accept="image/*" multiple>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Post ad</button>
+
+    </form>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-row">
+      <div>© 2026 Shuffle</div>
+    </div>
+  </footer>
+  <script src="./js/main.js?v=6" defer></script>
+  <script src="js/listings.js?v=5" defer></script>
+</body>
+</html>

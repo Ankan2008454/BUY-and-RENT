@@ -131,8 +131,8 @@ if(authArea && loggedInUser)
        <p>${JSON.parse(loggedInUser).email}</p>
     </div>
     <hr>
-    <a href="#">My Listings</a>
-    <a href="#">Settings</a>
+    <a href="/my-listings.html">My Listings</a>
+    <button class="account-settings-btn" id="settings-btn" type="button">Settings</button>
     <button class="logout-btn" id="logout-btn">
      Logout
     </button>
@@ -187,4 +187,133 @@ if(avatarbtn && accountMenu)
             })
         })
     }
+}
+
+const settingsButton = document.querySelector("#settings-btn");
+if (settingsButton) {
+    settingsButton.addEventListener("click", () => {
+        accountMenu.style.display = "none";
+        const user = JSON.parse(localStorage.getItem("loggedInUser") || "{}");
+        const popup = document.createElement("div");
+        popup.className = "account-settings-popup";
+        popup.innerHTML = `
+            <section class="account-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+                <button class="account-settings-close" type="button" aria-label="Close settings">×</button>
+                <h2 id="settings-title">Account settings</h2>
+                <p class="account-settings-intro">Change your username or password, sign out, or manage your account.</p>
+                <form id="settings-username-form">
+                    <h3>Change username</h3>
+                    <label for="settings-username">Username</label>
+                    <input id="settings-username" name="name" type="text" maxlength="100" autocomplete="nickname" required>
+                    <button class="settings-primary" type="submit">Save username</button>
+                    <p class="account-settings-message" id="settings-username-message" role="status" aria-live="polite"></p>
+                </form>
+                <form id="settings-password-form">
+                    <h3>Change password</h3>
+                    <label for="settings-current-password">Current password</label>
+                    <input id="settings-current-password" name="currentPassword" type="password" autocomplete="current-password" required>
+                    <label for="settings-new-password">New password</label>
+                    <input id="settings-new-password" name="newPassword" type="password" minlength="8" autocomplete="new-password" required>
+                    <label for="settings-confirm-password">Confirm new password</label>
+                    <input id="settings-confirm-password" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+                    <button class="settings-primary" type="submit">Update password</button>
+                    <p class="account-settings-message" id="settings-password-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="account-settings-actions">
+                    <button type="button" id="settings-signout">Sign out</button>
+                </div>
+                <form class="account-settings-danger" id="delete-account-form">
+                    <h3>Delete account</h3>
+                    <p>This permanently deletes your account and all listings you posted. This can’t be undone.</p>
+                    <label for="delete-account-password">Your password</label>
+                    <input id="delete-account-password" name="password" type="password" autocomplete="current-password" required>
+                    <label for="delete-account-confirmation">Type DELETE to confirm</label>
+                    <input id="delete-account-confirmation" name="confirmation" type="text" pattern="DELETE" autocomplete="off" required>
+                    <button type="submit">Permanently delete account</button>
+                    <p class="account-settings-message" id="delete-account-message" role="status" aria-live="polite"></p>
+                </form>
+            </section>`;
+        document.body.append(popup);
+
+        const closePopup = () => popup.remove();
+        popup.querySelector(".account-settings-close").addEventListener("click", closePopup);
+        popup.addEventListener("click", (event) => { if (event.target === popup) closePopup(); });
+        popup.querySelector("#settings-username").value = user.name || "";
+        popup.querySelector("#settings-username-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const button = form.querySelector("button[type=submit]");
+            const message = popup.querySelector("#settings-username-message");
+            const name = form.elements.name.value.trim();
+            button.disabled = true; message.textContent = "Saving username…"; message.classList.remove("is-error");
+            try {
+                const response = await fetch("/api/my/account/name", { method: "PATCH", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ name }) });
+                const result = await response.json();
+                if (response.status === 401) return window.location.assign("/login.html");
+                if (!response.ok) throw new Error(result.message || "Could not update your username.");
+                const currentUser = JSON.parse(localStorage.getItem("loggedInUser") || "{}");
+                currentUser.name = result.name; localStorage.setItem("loggedInUser", JSON.stringify(currentUser));
+                const accountName = accountMenu.querySelector(".account-info h3"); if (accountName) accountName.textContent = result.name;
+                form.elements.name.value = result.name; message.textContent = result.message;
+            } catch (error) { message.textContent = error.message || "Could not update your username."; message.classList.add("is-error"); }
+            finally { button.disabled = false; }
+        });
+        popup.querySelector("#settings-password-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const button = form.querySelector("button[type=submit]");
+            const message = popup.querySelector("#settings-password-message");
+            button.disabled = true; message.textContent = "Updating password…"; message.classList.remove("is-error");
+            try {
+                const response = await fetch("/api/my/account/password", { method: "PATCH", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+                const result = await response.json();
+                if (response.status === 401 && result.message !== "Your current password is incorrect.") return window.location.assign("/login.html");
+                if (!response.ok) throw new Error(result.message || "Could not update your password.");
+                message.textContent = result.message; form.reset(); localStorage.removeItem("loggedInUser");
+                window.setTimeout(() => window.location.assign(result.redirectTo || "/login.html"), 1200);
+            } catch (error) { message.textContent = error.message || "Could not update your password."; message.classList.add("is-error"); button.disabled = false; }
+        });
+        popup.querySelector("#settings-signout").addEventListener("click", () => {
+            closePopup(); document.querySelector("#logout-btn")?.click();
+        });
+        popup.querySelector("#delete-account-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!window.confirm("Permanently delete your account and all your listings? This cannot be undone.")) return;
+            const form = event.currentTarget;
+            const button = form.querySelector("button[type=submit]");
+            const message = popup.querySelector("#delete-account-message");
+            button.disabled = true; message.textContent = "Deleting account and listings…"; message.classList.remove("is-error");
+            try {
+                const response = await fetch("/api/my/account", { method: "DELETE", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+                const result = await response.json();
+                if (response.status === 401 && result.message !== "Your password is incorrect. Your account was not deleted.") return window.location.assign("/login.html");
+                if (!response.ok) throw new Error(result.message || "Could not delete your account.");
+                localStorage.removeItem("loggedInUser");
+                window.location.assign(result.redirectTo || "/");
+            } catch (error) { message.textContent = error.message || "Could not delete your account."; message.classList.add("is-error"); button.disabled = false; }
+        });
+    });
+}
+// Reconcile the account menu with the signed-in session on this hostname.
+// Browser storage and cookies are scoped to an origin, so localStorage alone can be stale.
+if (authArea) {
+    fetch("/api/my/account", { cache: "no-store" })
+        .then(async (response) => {
+            if (response.status === 401 || response.status === 403) {
+                if (localStorage.getItem("loggedInUser")) {
+                    localStorage.removeItem("loggedInUser");
+                    window.location.reload();
+                }
+                return;
+            }
+            if (!response.ok) return;
+            const { user } = await response.json();
+            if (!user) return;
+            const cachedUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+            if (!cachedUser || cachedUser.name !== user.name || cachedUser.email !== user.email) {
+                localStorage.setItem("loggedInUser", JSON.stringify(user));
+                window.location.reload();
+            }
+        })
+        .catch((error) => console.error("Could not check the signed-in account:", error));
 }

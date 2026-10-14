@@ -71,6 +71,38 @@ const createDeleteButton = ({ type, id, label }) => {
   return button;
 };
 
+const createSuspensionButton = (user) => {
+  const suspended = Boolean(user.accountSuspendedAt);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "suspension-button";
+  button.textContent = suspended ? "Restore" : "Suspend";
+  button.addEventListener("click", async () => {
+    const action = suspended ? "restore" : "suspend";
+    if (!window.confirm(`${action[0].toUpperCase()}${action.slice(1)} ${user.name || user.email}'s account?`)) return;
+    button.disabled = true;
+    try {
+      const response = await fetch(`/api/admin/users/${encodeURIComponent(user._id)}/suspension`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ suspended: !suspended })
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        window.location.assign("/admin?mode=100404");
+        return;
+      }
+      if (!response.ok) throw new Error(result.message || `Could not ${action} the account.`);
+      dashboardMessage.textContent = result.message;
+      await loadDashboard();
+    } catch (error) {
+      dashboardMessage.textContent = error.message || `Could not ${action} the account.`;
+      button.disabled = false;
+    }
+  });
+  return button;
+};
+
 const renderListings = (listings) => {
   if (!listings.length) return showEmpty(listingsBody, 6, "No listings yet.");
 
@@ -104,7 +136,7 @@ const renderListings = (listings) => {
 };
 
 const renderUsers = (users) => {
-  if (!users.length) return showEmpty(usersBody, 5, "No registered users yet.");
+  if (!users.length) return showEmpty(usersBody, 6, "No registered users yet.");
 
   const rows = users.map((user) => {
     const row = document.createElement("tr");
@@ -112,7 +144,11 @@ const renderUsers = (users) => {
     addCell(row, user.email);
     addCell(row, user.phone);
     addCell(row, formatDate(user.createdAt));
+    const accountCell = addCell(row, user.accountSuspendedAt ? "Suspended" : "Active");
+    if (user.accountSuspendedAt) accountCell.className = "account-suspended";
     const actionCell = document.createElement("td");
+    actionCell.className = "row-actions";
+    actionCell.append(createSuspensionButton(user));
     actionCell.append(createDeleteButton({
       type: "users",
       id: user._id,
@@ -168,7 +204,7 @@ const loadDashboard = async () => {
   } catch (error) {
     dashboardMessage.textContent = error.message || "Unable to load marketplace data.";
     showEmpty(listingsBody, 6, "Could not load listings. Refresh to try again.");
-    showEmpty(usersBody, 5, "Could not load users. Refresh to try again.");
+    showEmpty(usersBody, 6, "Could not load users. Refresh to try again.");
     showEmpty(contactClicksBody, 4, "Could not load contact activity. Refresh to try again.");
   }
 };
