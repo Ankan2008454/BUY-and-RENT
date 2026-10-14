@@ -4,11 +4,5 @@
     "server.js": {
       "includeFiles": "Shuffle/**"
     }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/server.js"
-    }
-  ]
+  }
 }
