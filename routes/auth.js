@@ -77,12 +77,47 @@ router.post("/forgot-password", async (req, res) => {
         if (!resetUser) return res.json({ message: passwordResetResponse });
 
         const resetUrl = `${baseUrl}/reset-password.html#token=${encodeURIComponent(token)}`;
+        const safeResetUrl = resetUrl.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
         await transporter.sendMail({
             from,
             to: resetUser.email,
             subject: "Reset your Shuffle password",
-            text: `Use this link to reset your Shuffle password. It expires in 30 minutes and can only be used once:\n\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`,
-            html: `<p>Use the link below to reset your Shuffle password. It expires in 30 minutes and can only be used once.</p><p><a href="${resetUrl}">Reset password</a></p><p>If you did not request this, you can ignore this email.</p>`
+            text: `SHUFFLE — Buy it. Rent it. Shuffle it.\n\nReset your password\n\nWe received a request to reset the password for your Shuffle account. Use the link below to choose a new password.\n\n${resetUrl}\n\nThis link expires in 30 minutes and can only be used once. If you did not request a password reset, you can ignore this email.\n\nThe easiest way to find and sell things near you.\nShuffle`,
+            html: `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><title>Reset your Shuffle password</title></head>
+<body style="margin:0;padding:0;background:#f4f2ec;color:#202a25;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f2ec;padding:32px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid #ded6c4;border-radius:12px;overflow:hidden;">
+        <tr><td style="padding:28px 36px 22px;border-bottom:1px solid #eee9df;">
+          <div style="font-family:Georgia,'Times New Roman',serif;font-size:29px;line-height:1.1;font-weight:bold;letter-spacing:-1px;color:#3e6259;">Shuffle</div>
+          <div style="padding-top:7px;font-size:12px;line-height:1.5;letter-spacing:1.3px;text-transform:uppercase;color:#7b827b;">Buy it. Rent it. Shuffle it.</div>
+        </td></tr>
+        <tr><td style="padding:34px 36px 30px;">
+          <div style="font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#a66f1e;">Account security</div>
+          <h1 style="margin:10px 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;font-weight:normal;color:#202a25;">Reset your password</h1>
+          <p style="margin:0 0 22px;font-size:16px;line-height:1.65;color:#5b655f;">We received a request to reset the password for your Shuffle account. Use the button below to choose a new password.</p>
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px;"><tr><td align="center" bgcolor="#3e6259" style="border-radius:6px;">
+            <a href="${safeResetUrl}" style="display:inline-block;padding:15px 28px;border:1px solid #3e6259;border-radius:6px;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none;">Reset my password</a>
+          </td></tr></table>
+          <p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:#5b655f;">This link expires in <strong style="color:#202a25;">30 minutes</strong> and can only be used once.</p>
+          <div style="padding:16px;background:#f8f7f3;border-radius:6px;">
+            <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:#7b827b;">If the button doesn’t work, copy and paste this link into your browser:</p>
+            <a href="${safeResetUrl}" style="font-size:12px;line-height:1.6;color:#3e6259;word-break:break-all;">${safeResetUrl}</a>
+          </div>
+          <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:#5b655f;">If you didn’t request a password reset, you can safely ignore this email. Your password will remain unchanged.</p>
+        </td></tr>
+        <tr><td style="padding:20px 36px;background:#faf9f6;border-top:1px solid #eee9df;">
+          <p style="margin:0 0 5px;font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:bold;color:#3e6259;">Shuffle</p>
+          <p style="margin:0;font-size:12px;line-height:1.6;color:#7b827b;">The easiest way to find and sell things near you — from furniture to flats, bikes to books.</p>
+          <p style="margin:12px 0 0;font-size:11px;color:#929890;">© 2026 Shuffle</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`
         });
         return res.json({ message: passwordResetResponse });
     } catch (error) {
