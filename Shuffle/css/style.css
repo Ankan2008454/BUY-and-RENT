@@ -308,11 +308,22 @@ h1, h2, h3 {
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-head);
   font-size: 1.5rem;
   font-weight: 600;
   color: var(--primary-dk);
   white-space: nowrap;
+}
+
+.wordmark-mark {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex: 0 0 auto;
 }
 .avatar-btn {
     width: 40px;

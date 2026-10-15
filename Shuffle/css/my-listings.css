@@ -137,3 +137,5 @@
   .bulk-listing-bar { min-height: 62px; flex-wrap: wrap; gap: 6px; padding-top: 8px; padding-bottom: 8px; }
   .bulk-listing-bar button { min-height: 33px; padding: 0 9px; font-size: 11px; }
 }
+
+.listings-brand .wordmark-mark { width: 28px; height: 28px; object-fit: contain; flex: 0 0 auto; }

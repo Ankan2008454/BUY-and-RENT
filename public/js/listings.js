@@ -119,6 +119,10 @@ async function loadListingDetails() {
 
         console.log("Loaded listing:", listing);
 
+        // The HTML page is shared by every listing, so update the browser tab
+        // title after loading the selected listing instead of showing a stale default.
+        document.title = `${listing.title || "Listing"} — Shuffle`;
+
         // 3. Display listing details
         document.querySelector("#listing-title").textContent =
             listing.title;
@@ -159,6 +163,11 @@ async function loadListingDetails() {
             };
 
             revealPhoneButton.addEventListener("click", async () => {
+                const confirmed = window.confirm(
+                    "Contact this seller and reveal their phone number? This does not mark the listing as bought or sold."
+                );
+                if (!confirmed) return;
+
                 revealPhoneButton.disabled = true;
                 contactFeedback.textContent = "Loading seller contact…";
                 try {
