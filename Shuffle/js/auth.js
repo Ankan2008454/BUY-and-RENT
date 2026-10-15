@@ -5,6 +5,9 @@ if(loginForm)
     if (loginMessage && new URLSearchParams(window.location.search).get("signup") === "success") {
         loginMessage.textContent = "Account created. Please sign in.";
     }
+    if (loginMessage && new URLSearchParams(window.location.search).get("reset") === "success") {
+        loginMessage.textContent = "Your password has been reset. Please sign in.";
+    }
     const adminSignIn = window.location.pathname === "/admin" &&
         new URLSearchParams(window.location.search).get("mode") === "100404";
     const requestedNext = new URLSearchParams(window.location.search).get("next") || "";
@@ -16,6 +19,7 @@ if(loginForm)
         document.querySelector("[data-login-description]").textContent = "Sign in with your administrator credentials.";
         document.querySelector("[data-login-submit]").textContent = "Sign in to admin";
         document.querySelector("[data-marketplace-switch]").hidden = true;
+        document.querySelector("[data-forgot-password-link]").hidden = true;
         document.querySelector("#email").type = "email";
         document.querySelector("#email").autocomplete = "username";
         document.querySelector("#password").autocomplete = "current-password";

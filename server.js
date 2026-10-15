@@ -261,7 +261,13 @@ app.patch("/api/my/account/password", requireUser, async (req, res) => {
             return res.status(401).json({ message: "Your current password is incorrect." });
         }
         const changedAt = new Date(Math.floor(Date.now() / 1000) * 1000);
-        await User.updateOne({ _id: user._id }, { $set: { password: await bcrypt.hash(newPassword, 12), passwordChangedAt: changedAt } });
+        await User.updateOne(
+            { _id: user._id },
+            {
+                $set: { password: await bcrypt.hash(newPassword, 12), passwordChangedAt: changedAt },
+                $unset: { passwordResetTokenHash: 1, passwordResetExpiresAt: 1 }
+            }
+        );
         res.clearCookie(USER_COOKIE, { ...userSessionOptions, maxAge: undefined });
         res.json({ message: "Password updated. Sign in again with your new password.", redirectTo: "/login.html" });
     } catch (error) {
