@@ -78,6 +78,7 @@ router.post("/forgot-password", async (req, res) => {
 
         const resetUrl = `${baseUrl}/reset-password.html#token=${encodeURIComponent(token)}`;
         const safeResetUrl = resetUrl.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
+        const safeLogoUrl = `${baseUrl}/img/shuffle-mark.png`.replace(/&/g, "&amp;").replace(/\"/g, "&quot;");
         await transporter.sendMail({
             from,
             to: resetUser.email,
@@ -91,7 +92,10 @@ router.post("/forgot-password", async (req, res) => {
     <tr><td align="center">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid #ded6c4;border-radius:12px;overflow:hidden;">
         <tr><td style="padding:28px 36px 22px;border-bottom:1px solid #eee9df;">
-          <div style="font-family:Georgia,'Times New Roman',serif;font-size:29px;line-height:1.1;font-weight:bold;letter-spacing:-1px;color:#3e6259;">Shuffle</div>
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>
+            <td style="padding-right:2px;vertical-align:middle;"><img src="${safeLogoUrl}" width="34" height="34" alt="S" style="display:block;width:34px;height:34px;border:0;object-fit:contain;"></td>
+            <td style="vertical-align:middle;font-family:Georgia,'Times New Roman',serif;font-size:29px;line-height:1;font-weight:bold;letter-spacing:-1px;color:#3e6259;">huffle</td>
+          </tr></table>
           <div style="padding-top:7px;font-size:12px;line-height:1.5;letter-spacing:1.3px;text-transform:uppercase;color:#7b827b;">Buy it. Rent it. Shuffle it.</div>
         </td></tr>
         <tr><td style="padding:34px 36px 30px;">
@@ -109,7 +113,10 @@ router.post("/forgot-password", async (req, res) => {
           <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:#5b655f;">If you didn’t request a password reset, you can safely ignore this email. Your password will remain unchanged.</p>
         </td></tr>
         <tr><td style="padding:20px 36px;background:#faf9f6;border-top:1px solid #eee9df;">
-          <p style="margin:0 0 5px;font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:bold;color:#3e6259;">Shuffle</p>
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 5px;"><tr>
+            <td style="padding-right:2px;vertical-align:middle;"><img src="${safeLogoUrl}" width="20" height="20" alt="S" style="display:block;width:20px;height:20px;border:0;object-fit:contain;"></td>
+            <td style="vertical-align:middle;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1;font-weight:bold;color:#3e6259;">huffle</td>
+          </tr></table>
           <p style="margin:0;font-size:12px;line-height:1.6;color:#7b827b;">The easiest way to find and sell things near you — from furniture to flats, bikes to books.</p>
           <p style="margin:12px 0 0;font-size:11px;color:#929890;">© 2026 Shuffle</p>
         </td></tr>
