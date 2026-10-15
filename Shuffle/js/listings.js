@@ -5,67 +5,6 @@ const imageDrop = document.querySelector(".image-drop");
 const defaultDropText =
     "Drag photos here, or click to upload (up to 8 images)";
 
-const askPurchaseConfirmation = (title) => new Promise((resolve) => {
-    const previousFocus = document.activeElement;
-    const overlay = document.createElement("div");
-    overlay.className = "purchase-confirm-overlay";
-    overlay.setAttribute("role", "presentation");
-
-    const dialog = document.createElement("section");
-    dialog.className = "purchase-confirm-dialog";
-    dialog.setAttribute("role", "dialog");
-    dialog.setAttribute("aria-modal", "true");
-    dialog.setAttribute("aria-labelledby", "purchase-confirm-title");
-
-    const heading = document.createElement("h2");
-    heading.id = "purchase-confirm-title";
-    heading.textContent = "Confirm your purchase";
-    const message = document.createElement("p");
-    message.textContent = `Are you sure you want to buy “${title}”? Confirming marks this item sold. Payment and handoff are arranged with the seller.`;
-    const actions = document.createElement("div");
-    actions.className = "purchase-confirm-actions";
-    const cancelButton = document.createElement("button");
-    cancelButton.type = "button";
-    cancelButton.className = "purchase-cancel-button";
-    cancelButton.textContent = "Cancel";
-    const confirmButton = document.createElement("button");
-    confirmButton.type = "button";
-    confirmButton.className = "purchase-confirm-button";
-    confirmButton.textContent = "Yes, buy it";
-    actions.append(cancelButton, confirmButton);
-    dialog.append(heading, message, actions);
-    overlay.append(dialog);
-    document.body.append(overlay);
-
-    const finish = (confirmed) => {
-        document.removeEventListener("keydown", onKeyDown);
-        overlay.remove();
-        if (previousFocus instanceof HTMLElement) previousFocus.focus();
-        resolve(confirmed);
-    };
-    const onKeyDown = (event) => {
-        if (event.key === "Escape") finish(false);
-        if (event.key === "Tab") {
-            const first = cancelButton;
-            const last = confirmButton;
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
-            }
-        }
-    };
-    cancelButton.addEventListener("click", () => finish(false));
-    confirmButton.addEventListener("click", () => finish(true));
-    overlay.addEventListener("click", (event) => {
-        if (event.target === overlay) finish(false);
-    });
-    document.addEventListener("keydown", onKeyDown);
-    cancelButton.focus();
-});
-
 if (form && photoInput && imageDrop) {
 
     function showSelectedPhotos(files) {
@@ -204,9 +143,7 @@ async function loadListingDetails() {
         const callSellerLink = document.querySelector("#call-seller");
         const contactFeedback = document.querySelector("#contact-feedback");
         if (revealPhoneButton && callSellerLink && contactFeedback) {
-            if (listing.status === "sold" && listing.purchasedByViewer) {
-                revealPhoneButton.textContent = "Show seller phone";
-            } else if (listing.status === "sold") {
+            if (listing.status === "sold") {
                 revealPhoneButton.textContent = "Sold";
                 revealPhoneButton.disabled = true;
             }
@@ -222,31 +159,24 @@ async function loadListingDetails() {
             };
 
             revealPhoneButton.addEventListener("click", async () => {
-                if (!listing.purchasedByViewer && !(await askPurchaseConfirmation(listing.title))) return;
                 revealPhoneButton.disabled = true;
-                contactFeedback.textContent = "Confirming your purchase…";
+                contactFeedback.textContent = "Loading seller contact…";
                 try {
-                    const response = await fetch(`/api/listings/${encodeURIComponent(listingId)}/purchase`, {
+                    const response = await fetch(`/api/listings/${encodeURIComponent(listingId)}/contact-click`, {
                         method: "POST",
-                        headers: { Accept: "application/json" }
+                        headers: { "Content-Type": "application/json", Accept: "application/json" },
+                        body: JSON.stringify({ action: "show_phone" })
                     });
                     const result = await response.json();
-                    if (response.status === 401) {
-                        const next = `/listing-detail.html?id=${encodeURIComponent(listingId)}`;
-                        window.location.assign(`/login.html?next=${encodeURIComponent(next)}`);
-                        return;
-                    }
-                    if (!response.ok) throw new Error(result.message || "Could not complete this purchase.");
-
-                    const buyerName = result.buyerName ? `${result.buyerName}, ` : "";
+                    if (!response.ok) throw new Error(result.message || "Could not load seller contact.");
                     if (result.phone) {
                         const dialNumber = result.phone.replace(/[^\d+]/g, "");
                         callSellerLink.href = `tel:${dialNumber}`;
                         callSellerLink.textContent = `Call ${result.sellerName}`;
                         callSellerLink.hidden = false;
-                        contactFeedback.textContent = `${buyerName}purchase confirmed for “${result.listingTitle}”. Seller phone: ${result.phone}. The listing is now marked sold.`;
+                        contactFeedback.textContent = `Seller phone: ${result.phone}. Contact them to arrange the purchase. This listing stays available until the seller or admin marks it sold.`;
                     } else {
-                        contactFeedback.textContent = `${buyerName}purchase confirmed for “${result.listingTitle}”. The listing is marked sold, but the seller has not added a phone number.`;
+                        contactFeedback.textContent = "The seller has not added a phone number. The listing remains available.";
                     }
                     revealPhoneButton.hidden = true;
                 } catch (error) {

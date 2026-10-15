@@ -24,8 +24,8 @@ if(loginForm)
         document.querySelector("[data-login-description]").textContent = returnToPostAd
             ? "Sign in to post your ad."
             : returnToMyListings
-                ? "Sign in to manage your listings and purchases."
-                : "Sign in to confirm your purchase.";
+                ? "Sign in to manage your listings."
+                : "Sign in to view this listing.";
     }
 
     loginForm.addEventListener("submit",async(event)=>{

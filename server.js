@@ -472,6 +472,27 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
     }
 });
 
+app.patch("/api/admin/listings/:id/sold", requireAdmin, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid listing ID." });
+    }
+    try {
+        const listing = await Listing.findOneAndUpdate(
+            { _id: req.params.id, status: { $in: ["active", null] } },
+            { $set: { status: "sold", soldAt: new Date(), soldTo: null } },
+            { new: true }
+        );
+        if (listing) return res.json({ message: "Listing marked as sold." });
+
+        const existingListing = await Listing.exists({ _id: req.params.id });
+        if (!existingListing) return res.status(404).json({ message: "Listing not found." });
+        return res.status(409).json({ message: "This listing is no longer active." });
+    } catch (error) {
+        console.error("Admin failed to mark listing sold:", error);
+        return res.status(500).json({ message: "Could not mark this listing as sold." });
+    }
+});
+
 app.patch("/api/admin/users/:id/suspension", requireAdmin, async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) {
         return res.status(400).json({ message: "Invalid user ID" });
@@ -499,13 +520,9 @@ app.get("/api/listings/:id",async(req,res)=>{
                 message:"Listing not found"
             })
         }
-        const viewer = await getSessionUser(req);
         const listingData = listing.toObject();
         delete listingData.soldTo;
-        res.json({
-            ...listingData,
-            purchasedByViewer: Boolean(viewer && listing.soldTo?.equals(viewer._id))
-        });
+        res.json(listingData);
     }
     catch(error)
     {
@@ -526,6 +543,7 @@ app.post("/api/listings/:id/contact-click", async (req, res) => {
     try {
         const listing = await Listing.findById(req.params.id).populate("seller", "name phone");
         if (!listing) return res.status(404).json({ message: "Listing not found" });
+        if (listing.status === "sold") return res.status(409).json({ message: "This listing has been marked as sold." });
         const buyer = await getSessionUser(req);
         await ContactClick.create({
             listing: listing._id,
@@ -539,59 +557,6 @@ app.post("/api/listings/:id/contact-click", async (req, res) => {
     } catch (error) {
         console.error("Failed to record contact click:", error);
         res.status(500).json({ message: "Could not record this contact action" });
-    }
-});
-app.post("/api/listings/:id/purchase", requireUser, async (req, res) => {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-        return res.status(400).json({ message: "Invalid listing ID" });
-    }
-    try {
-        const current = await Listing.findById(req.params.id).populate("seller", "name phone");
-        if (!current) return res.status(404).json({ message: "Listing not found" });
-        if (current.status === "sold") {
-            if (current.soldTo?.equals(req.user._id)) {
-                return res.json({
-                    message: "Purchase already confirmed",
-                    buyerName: req.user.name,
-                    listingTitle: current.title,
-                    sellerName: current.seller?.name || "Seller",
-                    phone: current.seller?.phone || null
-                });
-            }
-            return res.status(409).json({ message: "This item has already been sold." });
-        }
-        if (current.seller?._id?.equals(req.user._id)) {
-            return res.status(403).json({ message: "You cannot buy your own listing." });
-        }
-        if (!current.seller) {
-            return res.status(409).json({ message: "Seller details are unavailable for this item." });
-        }
-
-        const purchased = await Listing.findOneAndUpdate(
-            { _id: current._id, status: { $in: ["active", null] }, seller: { $ne: req.user._id } },
-            { $set: { status: "sold", soldTo: req.user._id, soldAt: new Date() } },
-            { new: true }
-        ).populate("seller", "name phone");
-        if (!purchased) {
-            return res.status(409).json({ message: "This item is no longer available." });
-        }
-
-        try {
-            await ContactClick.create({ listing: purchased._id, buyer: req.user._id, action: "purchase_confirmed" });
-        } catch (logError) {
-            console.error("Purchase was recorded, but its activity log failed:", logError);
-        }
-
-        res.json({
-            message: "Purchase confirmed",
-            buyerName: req.user.name,
-            listingTitle: purchased.title,
-            sellerName: purchased.seller?.name || "Seller",
-            phone: purchased.seller?.phone || null
-        });
-    } catch (error) {
-        console.error("Failed to confirm purchase:", error);
-        res.status(500).json({ message: "Could not complete this purchase." });
     }
 });
 app.post("/api/login",async(req,res)=>{

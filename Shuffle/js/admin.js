@@ -71,6 +71,32 @@ const createDeleteButton = ({ type, id, label }) => {
   return button;
 };
 
+const createMarkSoldButton = (listing) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "mark-sold-button";
+  button.textContent = "Mark sold";
+  button.addEventListener("click", async () => {
+    if (!window.confirm(`Mark “${listing.title || "this listing"}” as sold? It will no longer appear in active listings.`)) return;
+    button.disabled = true;
+    try {
+      const response = await fetch(`/api/admin/listings/${encodeURIComponent(listing._id)}/sold`, { method: "PATCH" });
+      const result = await response.json();
+      if (response.status === 401) {
+        window.location.assign("/admin?mode=100404");
+        return;
+      }
+      if (!response.ok) throw new Error(result.message || "Could not mark this listing as sold.");
+      dashboardMessage.textContent = result.message;
+      await loadDashboard();
+    } catch (error) {
+      dashboardMessage.textContent = error.message || "Could not mark this listing as sold.";
+      button.disabled = false;
+    }
+  });
+  return button;
+};
+
 const createSuspensionButton = (user) => {
   const suspended = Boolean(user.accountSuspendedAt);
   const button = document.createElement("button");
@@ -124,6 +150,9 @@ const renderListings = (listings) => {
     link.href = `listing-detail.html?id=${encodeURIComponent(listing._id)}`;
     link.textContent = "View";
     actionCell.append(link);
+    if ((listing.status || "active") === "active") {
+      actionCell.append(createMarkSoldButton(listing));
+    }
     actionCell.append(createDeleteButton({
       type: "listings",
       id: listing._id,
