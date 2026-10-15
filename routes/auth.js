@@ -78,7 +78,7 @@ router.post("/forgot-password", async (req, res) => {
 
         const resetUrl = `${baseUrl}/reset-password.html#token=${encodeURIComponent(token)}`;
         const safeResetUrl = resetUrl.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
-        const safeLogoUrl = `${baseUrl}/img/shuffle-mark.png`.replace(/&/g, "&amp;").replace(/\"/g, "&quot;");
+        const safeLogoUrl = `${baseUrl}/favicon.png`.replace(/&/g, "&amp;").replace(/\"/g, "&quot;");
         await transporter.sendMail({
             from,
             to: resetUser.email,
