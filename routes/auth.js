@@ -1,6 +1,7 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
+const path = require("path");
 const nodemailer = require("nodemailer");
 const User = require("../models/User");
 
@@ -78,11 +79,15 @@ router.post("/forgot-password", async (req, res) => {
 
         const resetUrl = `${baseUrl}/reset-password.html#token=${encodeURIComponent(token)}`;
         const safeResetUrl = resetUrl.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
-        const safeLogoUrl = `${baseUrl}/favicon.png`.replace(/&/g, "&amp;").replace(/\"/g, "&quot;");
         await transporter.sendMail({
             from,
             to: resetUser.email,
             subject: "Reset your Shuffle password",
+            attachments: [{
+                filename: "shuffle-logo.png",
+                path: path.join(__dirname, "..", "Shuffle", "favicon.png"),
+                cid: "shuffle-logo"
+            }],
             text: `SHUFFLE — Buy it. Rent it. Shuffle it.\n\nReset your password\n\nWe received a request to reset the password for your Shuffle account. Use the link below to choose a new password.\n\n${resetUrl}\n\nThis link expires in 30 minutes and can only be used once. If you did not request a password reset, you can ignore this email.\n\nThe easiest way to find and sell things near you.\nShuffle`,
             html: `<!doctype html>
 <html lang="en">
@@ -93,7 +98,7 @@ router.post("/forgot-password", async (req, res) => {
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid #ded6c4;border-radius:12px;overflow:hidden;">
         <tr><td style="padding:28px 36px 22px;border-bottom:1px solid #eee9df;">
           <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>
-            <td style="padding-right:2px;vertical-align:middle;"><img src="${safeLogoUrl}" width="34" height="34" alt="S" style="display:block;width:34px;height:34px;border:0;object-fit:contain;"></td>
+            <td style="padding-right:2px;vertical-align:middle;"><img src="cid:shuffle-logo" width="34" height="34" alt="S" style="display:block;width:34px;height:34px;border:0;object-fit:contain;"></td>
             <td style="vertical-align:middle;font-family:Georgia,'Times New Roman',serif;font-size:29px;line-height:1;font-weight:bold;letter-spacing:-1px;color:#3e6259;">huffle</td>
           </tr></table>
           <div style="padding-top:7px;font-size:12px;line-height:1.5;letter-spacing:1.3px;text-transform:uppercase;color:#7b827b;">Buy it. Rent it. Shuffle it.</div>
@@ -114,7 +119,7 @@ router.post("/forgot-password", async (req, res) => {
         </td></tr>
         <tr><td style="padding:20px 36px;background:#faf9f6;border-top:1px solid #eee9df;">
           <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 5px;"><tr>
-            <td style="padding-right:2px;vertical-align:middle;"><img src="${safeLogoUrl}" width="20" height="20" alt="S" style="display:block;width:20px;height:20px;border:0;object-fit:contain;"></td>
+            <td style="padding-right:2px;vertical-align:middle;"><img src="cid:shuffle-logo" width="20" height="20" alt="S" style="display:block;width:20px;height:20px;border:0;object-fit:contain;"></td>
             <td style="vertical-align:middle;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1;font-weight:bold;color:#3e6259;">huffle</td>
           </tr></table>
           <p style="margin:0;font-size:12px;line-height:1.6;color:#7b827b;">The easiest way to find and sell things near you — from furniture to flats, bikes to books.</p>
