@@ -20,7 +20,7 @@ function normalizePhone(value) {
     return /^\+[1-9]\d{7,14}$/.test(phone) ? phone : null;
 }
 
-const passwordResetResponse = "If an account with that email exists, a password reset link will be sent shortly.";
+const passwordResetResponse = "If an account with that email exists, a password reset link will be sent shortly.Check your inbox if it doesn't come check spam folder";
 
 function getMailTransport() {
     const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
