@@ -2,6 +2,42 @@ const form = document.querySelector("#post-ad-form");
 const photoInput = document.querySelector("#photos");
 const imageDrop = document.querySelector(".image-drop");
 
+function showPurchaseConfirmDialog() {
+    return new Promise((resolve) => {
+        const previousFocus = document.activeElement;
+        const popup = document.createElement("div");
+        popup.className = "logout-popup purchase-confirm-popup";
+        popup.innerHTML = `
+            <div class="logout-box" role="dialog" aria-modal="true" aria-labelledby="purchase-confirm-title" aria-describedby="purchase-confirm-message" tabindex="-1">
+                <h2 id="purchase-confirm-title">Ready to buy?</h2>
+                <p id="purchase-confirm-message">Continue to reveal the seller’s phone number and contact them about buying this item. The purchase is not complete until you arrange it with the seller.</p>
+                <div class="logout-actions">
+                    <button id="cancel-purchase" type="button">Cancel</button>
+                    <button id="confirm-purchase" type="button">Continue</button>
+                </div>
+            </div>`;
+
+        const finish = (confirmed) => {
+            document.removeEventListener("keydown", handleKeydown);
+            popup.remove();
+            if (previousFocus instanceof HTMLElement) previousFocus.focus();
+            resolve(confirmed);
+        };
+        const handleKeydown = (event) => {
+            if (event.key === "Escape") finish(false);
+        };
+
+        popup.addEventListener("click", (event) => {
+            if (event.target === popup) finish(false);
+        });
+        popup.querySelector("#cancel-purchase").addEventListener("click", () => finish(false));
+        popup.querySelector("#confirm-purchase").addEventListener("click", () => finish(true));
+        document.addEventListener("keydown", handleKeydown);
+        document.body.append(popup);
+        popup.querySelector("#cancel-purchase").focus();
+    });
+}
+
 const defaultDropText =
     "Drag photos here, or click to upload (up to 8 images)";
 
@@ -147,7 +183,11 @@ async function loadListingDetails() {
         const callSellerLink = document.querySelector("#call-seller");
         const contactFeedback = document.querySelector("#contact-feedback");
         if (revealPhoneButton && callSellerLink && contactFeedback) {
-            if (listing.status === "sold") {
+            if (listing.isOwner) {
+                revealPhoneButton.textContent = "Your listing";
+                revealPhoneButton.disabled = true;
+                contactFeedback.textContent = "You can’t buy or contact yourself about your own listing.";
+            } else if (listing.status === "sold") {
                 revealPhoneButton.textContent = "Sold";
                 revealPhoneButton.disabled = true;
             }
@@ -163,10 +203,7 @@ async function loadListingDetails() {
             };
 
             revealPhoneButton.addEventListener("click", async () => {
-                const confirmed = window.confirm(
-                    "Contact this seller and reveal their phone number? This does not mark the listing as bought or sold."
-                );
-                if (!confirmed) return;
+                if (!await showPurchaseConfirmDialog()) return;
 
                 revealPhoneButton.disabled = true;
                 contactFeedback.textContent = "Loading seller contact…";
