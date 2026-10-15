@@ -136,6 +136,8 @@ body {
     color: white;
     border: none;
 }
+#cancel-purchase { background: white; color: var(--ink); }
+#confirm-purchase { background: var(--primary); color: white; border: none; }
 .logout-popup {
     position: fixed;
     inset: 0;
