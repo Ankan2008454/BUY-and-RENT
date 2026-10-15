@@ -651,11 +651,11 @@ h1, h2, h3 {
   .search-bar button { padding: 0 14px; }
   .category-list { gap: 20px; padding: 10px 14px; white-space: nowrap; }
   .header-style + .hero { padding: 28px 18px 24px; }
-  .listing-grid { grid-template-columns: 1fr; }
+  .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero h1 { font-size: 1.8rem; }
   .hero p { font-size: 0.98rem; }
   .section-title { align-items: flex-start; flex-direction: column; gap: 4px; padding: 8px 18px 16px; }
-  .listing-grid { padding: 0 14px; gap: 14px; }
+  .listing-grid { padding: 0 12px; gap: 10px; }
   .site-footer { padding: 22px 16px; }
 }
 .otp-container {
