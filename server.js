@@ -342,9 +342,6 @@ app.post("/api/post", requireUser, upload.array("photos", 8), async (req, res) =
         }
         let photos;
         if (isVercel) {
-            if (!process.env.BLOB_READ_WRITE_TOKEN) {
-                return res.status(503).json({ message: "Photo storage is not configured. Add BLOB_READ_WRITE_TOKEN to Vercel." });
-            }
             const { put } = require("@vercel/blob");
             photos = [];
             for (const file of files) {
