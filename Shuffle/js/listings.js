@@ -143,7 +143,11 @@ async function loadListingDetails() {
         const callSellerLink = document.querySelector("#call-seller");
         const contactFeedback = document.querySelector("#contact-feedback");
         if (revealPhoneButton && callSellerLink && contactFeedback) {
-            if (listing.status === "sold") {
+            if (listing.isOwner) {
+                revealPhoneButton.textContent = "Your listing";
+                revealPhoneButton.disabled = true;
+                contactFeedback.textContent = "You can’t buy or contact yourself about your own listing.";
+            } else if (listing.status === "sold") {
                 revealPhoneButton.textContent = "Sold";
                 revealPhoneButton.disabled = true;
             }
@@ -159,6 +163,7 @@ async function loadListingDetails() {
             };
 
             revealPhoneButton.addEventListener("click", async () => {
+                if (!window.confirm("Do you want to continue with this purchase? This will reveal the seller’s phone number so you can contact them. The listing will remain available until the seller marks it sold.")) return;
                 revealPhoneButton.disabled = true;
                 contactFeedback.textContent = "Loading seller contact…";
                 try {
