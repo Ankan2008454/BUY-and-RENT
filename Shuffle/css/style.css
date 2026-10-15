@@ -309,8 +309,12 @@ h1, h2, h3 {
 
 .wordmark {
   display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 7px;
+  width: max-content;
+  min-width: max-content;
   font-family: var(--font-head);
   font-size: 1.5rem;
   font-weight: 600;
