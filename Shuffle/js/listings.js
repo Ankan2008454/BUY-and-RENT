@@ -186,7 +186,13 @@ async function loadListingDetails() {
             } else if (listing.status === "sold") {
                 revealPhoneButton.textContent = "Sold";
                 revealPhoneButton.disabled = true;
+            } else if (!listing.isAuthenticated) {
+                revealPhoneButton.textContent = "Sign in to buy";
             }
+            const redirectToSignIn = () => {
+                const returnPath = `/listing-detail.html?id=${encodeURIComponent(listingId)}`;
+                window.location.assign(`/login.html?next=${encodeURIComponent(returnPath)}`);
+            };
             const recordCallClick = async () => {
                 const actionResponse = await fetch(`/api/listings/${encodeURIComponent(listingId)}/contact-click`, {
                     method: "POST",
@@ -199,6 +205,10 @@ async function loadListingDetails() {
             };
 
             revealPhoneButton.addEventListener("click", async () => {
+                if (!listing.isAuthenticated) {
+                    redirectToSignIn();
+                    return;
+                }
                 if (!await showPurchaseConfirmDialog()) return;
                 revealPhoneButton.disabled = true;
                 contactFeedback.textContent = "Loading seller contact…";
@@ -209,6 +219,10 @@ async function loadListingDetails() {
                         body: JSON.stringify({ action: "show_phone" })
                     });
                     const result = await response.json();
+                    if (response.status === 401) {
+                        redirectToSignIn();
+                        return;
+                    }
                     if (!response.ok) throw new Error(result.message || "Could not load seller contact.");
                     if (result.phone) {
                         const dialNumber = result.phone.replace(/[^\d+]/g, "");

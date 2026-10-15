@@ -530,6 +530,7 @@ app.get("/api/listings/:id",async(req,res)=>{
         delete listingData.soldTo;
         const viewer = await getSessionUser(req);
         listingData.isOwner = Boolean(viewer && String(viewer._id) === String(listing.seller?._id));
+        listingData.isAuthenticated = Boolean(viewer);
         res.json(listingData);
     }
     catch(error)
@@ -553,7 +554,10 @@ app.post("/api/listings/:id/contact-click", async (req, res) => {
         if (!listing) return res.status(404).json({ message: "Listing not found" });
         if (listing.status === "sold") return res.status(409).json({ message: "This listing has been marked as sold." });
         const buyer = await getSessionUser(req);
-        if (buyer && String(buyer._id) === String(listing.seller?._id)) {
+        if (!buyer) {
+            return res.status(401).json({ message: "Please sign in before buying or contacting the seller." });
+        }
+        if (String(buyer._id) === String(listing.seller?._id)) {
             return res.status(403).json({ message: "You can’t buy or contact yourself about your own listing." });
         }
         await ContactClick.create({
