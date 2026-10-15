@@ -84,9 +84,11 @@ router.post("/forgot-password", async (req, res) => {
             to: resetUser.email,
             subject: "Reset your Shuffle password",
             attachments: [{
-                filename: "shuffle-logo.png",
+                filename: false,
                 path: path.join(__dirname, "..", "Shuffle", "favicon.png"),
-                cid: "shuffle-logo"
+                cid: "shuffle-logo",
+                contentType: "image/png",
+                contentDisposition: "inline"
             }],
             text: `SHUFFLE — Buy it. Rent it. Shuffle it.\n\nReset your password\n\nWe received a request to reset the password for your Shuffle account. Use the link below to choose a new password.\n\n${resetUrl}\n\nThis link expires in 30 minutes and can only be used once. If you did not request a password reset, you can ignore this email.\n\nThe easiest way to find and sell things near you.\nShuffle`,
             html: `<!doctype html>
