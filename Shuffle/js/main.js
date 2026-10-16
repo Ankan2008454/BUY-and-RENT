@@ -153,6 +153,11 @@ if(avatarbtn && accountMenu)
             accountMenu.style.display="block";
         }
     })
+    document.addEventListener("click", (event) => {
+        if (!accountMenu.contains(event.target) && !avatarbtn.contains(event.target)) {
+            accountMenu.style.display = "none";
+        }
+    });
     const logoutbtn=document.querySelector("#logout-btn");
     if(logoutbtn)
     {
