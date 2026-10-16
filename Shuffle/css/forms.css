@@ -4,6 +4,14 @@
 
 /* ---------- Auth card ---------- */
 
+.wordmark > img {
+  display: block;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  object-fit: contain;
+}
+
 .auth-wrap {
     min-height: calc(100vh - 140px);
     display: flex;
