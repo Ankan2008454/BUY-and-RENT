@@ -2,6 +2,7 @@ const dashboardMessage = document.querySelector("[data-dashboard-message]");
 const listingsBody = document.querySelector("[data-listings-body]");
 const usersBody = document.querySelector("[data-users-body]");
 const contactClicksBody = document.querySelector("[data-contact-clicks-body]");
+const reportsBody = document.querySelector("[data-reports-body]");
 const signoutButton = document.querySelector("[data-admin-signout]");
 
 signoutButton?.addEventListener("click", async () => {
@@ -211,6 +212,54 @@ const renderContactClicks = (contactClicks) => {
   contactClicksBody.replaceChildren(...rows);
 };
 
+const renderReports = (reports) => {
+  if (!reports.length) return showEmpty(reportsBody, 7, "No listing reports yet.");
+  const reasonLabels = { scam: "Scam or fraud", prohibited: "Prohibited item", misleading: "Misleading information", duplicate: "Duplicate listing", other: "Other" };
+  const rows = reports.map((report) => {
+    const row = document.createElement("tr");
+    const listingCell = document.createElement("td");
+    if (report.listing) {
+      const link = document.createElement("a");
+      link.className = "text-link";
+      link.href = `listing-detail.html?id=${encodeURIComponent(report.listing._id)}`;
+      link.textContent = report.listing.title || "View listing";
+      listingCell.append(link);
+    } else listingCell.textContent = "Listing unavailable";
+    row.append(listingCell);
+    addCell(row, reasonLabels[report.reason] || report.reason);
+    addCell(row, report.details);
+    addCell(row, report.reporter ? [report.reporter.name, report.reporter.email].filter(Boolean).join(" · ") : "Account unavailable");
+    addCell(row, formatDate(report.createdAt));
+    addCell(row, report.status === "reviewed" ? "Reviewed" : "Open");
+    const actionCell = document.createElement("td");
+    actionCell.className = "row-actions";
+    if (report.status !== "reviewed") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "mark-sold-button";
+      button.textContent = "Mark reviewed";
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          const response = await fetch(`/api/admin/reports/${encodeURIComponent(report._id)}/reviewed`, { method: "PATCH" });
+          const result = await response.json();
+          if (response.status === 401) return window.location.assign("/admin?mode=100404");
+          if (!response.ok) throw new Error(result.message || "Could not update report.");
+          dashboardMessage.textContent = result.message;
+          await loadDashboard();
+        } catch (error) {
+          dashboardMessage.textContent = error.message || "Could not update report.";
+          button.disabled = false;
+        }
+      });
+      actionCell.append(button);
+    } else actionCell.textContent = "—";
+    row.append(actionCell);
+    return row;
+  });
+  reportsBody.replaceChildren(...rows);
+};
+
 const loadDashboard = async () => {
   try {
     const response = await fetch("/api/admin/dashboard", {
@@ -229,12 +278,14 @@ const loadDashboard = async () => {
     renderListings(data.listings || []);
     renderUsers(data.users || []);
     renderContactClicks(data.contactClicks || []);
+    renderReports(data.reports || []);
     dashboardMessage.textContent = "Data updated just now.";
   } catch (error) {
     dashboardMessage.textContent = error.message || "Unable to load marketplace data.";
     showEmpty(listingsBody, 6, "Could not load listings. Refresh to try again.");
     showEmpty(usersBody, 6, "Could not load users. Refresh to try again.");
     showEmpty(contactClicksBody, 4, "Could not load contact activity. Refresh to try again.");
+    showEmpty(reportsBody, 7, "Could not load reports. Refresh to try again.");
   }
 };
 

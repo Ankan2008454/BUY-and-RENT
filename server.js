@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const Listing = require("./models/Listing");
 const User = require("./models/User");
 const ContactClick = require("./models/ContactClick");
+const ListingReport = require("./models/ListingReport");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
@@ -304,6 +305,7 @@ app.delete("/api/admin/listings/:id", requireAdmin, async (req, res) => {
         const listing = await Listing.findById(req.params.id).select("photos");
         if (!listing) return res.status(404).json({ message: "Listing not found" });
         await ContactClick.deleteMany({ listing: listing._id });
+        await ListingReport.deleteMany({ listing: listing._id });
         await Listing.deleteOne({ _id: listing._id });
         await removeListingPhotos(listing.photos);
         res.json({ message: "Listing deleted" });
@@ -321,6 +323,8 @@ app.delete("/api/admin/users/:id", requireAdmin, async (req, res) => {
         const user = await User.findById(req.params.id).select("_id");
         if (!user) return res.status(404).json({ message: "User not found" });
         const listings = await Listing.find({ seller: user._id }).select("photos").lean();
+        const ownedListingIds = listings.map((listing) => listing._id);
+        await ListingReport.deleteMany({ $or: [{ reporter: user._id }, { listing: { $in: ownedListingIds } }] });
         await Listing.deleteMany({ seller: user._id });
         await user.deleteOne();
         await removeListingPhotos(listings.flatMap((listing) => listing.photos || []));
@@ -421,6 +425,26 @@ app.get("/api/my/listings", requireUser, async (req, res) => {
     }
 });
 
+app.post("/api/listings/:id/reports", requireUser, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "Invalid listing ID." });
+    const allowedReasons = ["scam", "prohibited", "misleading", "duplicate", "other"];
+    const reason = typeof req.body?.reason === "string" ? req.body.reason : "";
+    const details = typeof req.body?.details === "string" ? req.body.details.trim().slice(0, 1000) : "";
+    if (!allowedReasons.includes(reason)) return res.status(400).json({ message: "Choose a reason for your report." });
+    try {
+        const listing = await Listing.findById(req.params.id).select("seller");
+        if (!listing) return res.status(404).json({ message: "Listing not found." });
+        if (String(listing.seller) === String(req.user._id)) return res.status(403).json({ message: "You can’t report your own listing." });
+        const existing = await ListingReport.findOne({ listing: listing._id, reporter: req.user._id, status: "open" });
+        if (existing) return res.status(409).json({ message: "You have already reported this listing. Our team will review it." });
+        await ListingReport.create({ listing: listing._id, reporter: req.user._id, reason, details });
+        res.status(201).json({ message: "Thanks. Your report has been sent to our team for review." });
+    } catch (error) {
+        console.error("Failed to report listing:", error);
+        res.status(500).json({ message: "Could not submit your report. Please try again." });
+    }
+});
+
 app.patch("/api/my/listings/:id/sold", requireUser, async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) {
         return res.status(400).json({ message: "Invalid listing ID." });
@@ -444,7 +468,7 @@ app.patch("/api/my/listings/:id/sold", requireUser, async (req, res) => {
 
 app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
     try {
-        const [totalListings, totalUsers, needsReview, listings, users, contactClicks] = await Promise.all([
+        const [totalListings, totalUsers, needsReview, listings, users, contactClicks, reports] = await Promise.all([
             Listing.countDocuments(),
             User.countDocuments(),
             Listing.countDocuments({ status: "pending" }),
@@ -463,6 +487,12 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
                 .limit(20)
                 .populate("listing", "title")
                 .populate("buyer", "name email phone")
+                .lean(),
+            ListingReport.find()
+                .sort({ status: 1, createdAt: -1, _id: -1 })
+                .limit(100)
+                .populate("listing", "title category status")
+                .populate("reporter", "name email")
                 .lean()
         ]);
 
@@ -470,11 +500,24 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
             stats: { totalListings, totalUsers, needsReview },
             listings,
             users,
-            contactClicks
+            contactClicks,
+            reports
         });
     } catch (error) {
         console.error("Failed to fetch admin dashboard:", error);
         res.status(500).json({ message: "Failed to load admin dashboard" });
+    }
+});
+
+app.patch("/api/admin/reports/:id/reviewed", requireAdmin, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "Invalid report ID." });
+    try {
+        const report = await ListingReport.findByIdAndUpdate(req.params.id, { $set: { status: "reviewed" } }, { new: true });
+        if (!report) return res.status(404).json({ message: "Report not found." });
+        res.json({ message: "Report marked as reviewed." });
+    } catch (error) {
+        console.error("Failed to update listing report:", error);
+        res.status(500).json({ message: "Could not update report status." });
     }
 });
 

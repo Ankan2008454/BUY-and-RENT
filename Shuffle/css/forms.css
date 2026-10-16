@@ -281,6 +281,11 @@
 .side-card .btn { width: 100%; margin-bottom: 10px; }
 #call-seller[hidden] { display: none; }
 .contact-feedback { min-height: 20px; color: var(--ink-soft); font-size: 13px; }
+.report-listing-button { display: block; margin: 6px 0 0 auto; border: 0; padding: 5px 0; background: transparent; color: var(--ink-soft); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.report-listing-form { display: grid; gap: 8px; margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 7px; }
+.report-listing-form[hidden] { display: none; }
+.report-listing-form label { font-size: 13px; font-weight: 600; }
+.report-listing-form select, .report-listing-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 5px; padding: 9px; background: #fff; color: var(--ink); font: inherit; }
 .purchase-confirm-overlay {
   position: fixed;
   inset: 0;

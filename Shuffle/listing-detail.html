@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" href="/favicon.png?v=4">
 <title>2BHK flat near Salt Lake — Shuffle</title>
 <link rel="stylesheet" href="css/style.css?v=17">
-<link rel="stylesheet" href="css/forms.css?v=8">
+<link rel="stylesheet" href="css/forms.css?v=9">
 </head>
 <body>
 
@@ -55,6 +55,22 @@
       <button id="show-seller-phone" class="btn btn-outline" type="button">Buy and show mobile no</button>
       <a id="call-seller" class="btn btn-outline" hidden>Call seller</a>
       <p id="contact-feedback" class="contact-feedback" role="status" aria-live="polite"></p>
+      <button id="report-listing-button" class="report-listing-button" type="button">Report this listing</button>
+      <form id="report-listing-form" class="report-listing-form" hidden>
+        <label for="report-reason">Why are you reporting this listing?</label>
+        <select id="report-reason" name="reason" required>
+          <option value="">Choose a reason</option>
+          <option value="scam">Scam or fraud</option>
+          <option value="prohibited">Prohibited item</option>
+          <option value="misleading">Misleading information</option>
+          <option value="duplicate">Duplicate listing</option>
+          <option value="other">Other</option>
+        </select>
+        <label for="report-details">Details (optional)</label>
+        <textarea id="report-details" name="details" maxlength="1000" rows="3"></textarea>
+        <button class="btn btn-outline" type="submit">Submit report</button>
+        <p id="report-feedback" class="contact-feedback" role="status" aria-live="polite"></p>
+      </form>
     </aside>
 
   </div>
@@ -73,6 +89,6 @@
       <div>© 2026 Shuffle</div>
     </div>
   </footer>
-  <script src="js/listings.js?v=4"></script>
+  <script src="js/listings.js?v=5"></script>
 </body>
 </html>

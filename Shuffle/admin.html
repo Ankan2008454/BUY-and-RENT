@@ -15,6 +15,7 @@
     <nav class="admin-nav" aria-label="Admin navigation">
       <a class="active" href="#overview">Overview</a>
       <a href="#listings">Listings</a>
+      <a href="#reports">Reports</a>
       <a href="#users">Users</a>
       <a href="#contact-activity">Contact activity</a>
     </nav>
@@ -74,6 +75,24 @@
             <tbody data-listings-body>
               <tr><td colspan="6" class="empty-state">Loading listings…</td></tr>
             </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="reports" class="admin-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SAFETY</p>
+          <h2>Listing reports</h2>
+        </div>
+        <p class="section-note">Reports submitted by marketplace users</p>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Listing</th><th>Reason</th><th>Details</th><th>Reported by</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody data-reports-body><tr><td colspan="7" class="empty-state">Loading reports…</td></tr></tbody>
           </table>
         </div>
       </div>
