@@ -21,6 +21,22 @@ function normalizePhone(value) {
 }
 
 const passwordResetResponse = "If an account with that email exists, a password reset link will be sent shortly.Check your inbox if it doesn't come check spam folder";
+const productionBaseUrl = "https://shuffle.norfox.co.in";
+
+function getAppBaseUrl() {
+    const configuredUrl = process.env.APP_BASE_URL?.trim().replace(/\/+$/, "");
+    if (!configuredUrl) return process.env.NODE_ENV === "production" ? productionBaseUrl : null;
+
+    try {
+        const parsedUrl = new URL(configuredUrl);
+        const isLocalHost = parsedUrl.hostname === "localhost" || parsedUrl.hostname === "127.0.0.1" || parsedUrl.hostname === "::1";
+        if (process.env.NODE_ENV === "production" && isLocalHost) return productionBaseUrl;
+        if (parsedUrl.protocol !== "https:" && !(process.env.NODE_ENV !== "production" && parsedUrl.protocol === "http:")) return null;
+        return configuredUrl;
+    } catch (_error) {
+        return null;
+    }
+}
 
 function getMailTransport() {
     const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
@@ -39,7 +55,7 @@ function getMailTransport() {
 
 router.post("/forgot-password", async (req, res) => {
     const email = normalizeEmail(req.body?.email);
-    const baseUrl = process.env.APP_BASE_URL?.trim().replace(/\/+$/, "");
+    const baseUrl = getAppBaseUrl();
     const transporter = getMailTransport();
     const from = process.env.SMTP_FROM || process.env.SMTP_USER;
 
