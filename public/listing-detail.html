@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="/favicon.png?v=5">
-<title>Listing — Shuffle</title>
-<link rel="stylesheet" href="css/style.css?v=7">
-<link rel="stylesheet" href="css/forms.css">
+<link rel="icon" type="image/png" href="/favicon.png?v=4">
+<title>2BHK flat near Salt Lake — Shuffle</title>
+<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/forms.css?v=9">
 </head>
 <body>
 
   <header class="site-header">
     <div class="header-row">
-      <a href="index.html" class="wordmark" aria-label="Shuffle" style="display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:0;width:max-content;min-width:max-content;white-space:nowrap"><img src="/favicon.png" width="34" height="34" style="display:block;flex:0 0 34px;width:34px;height:34px;object-fit:contain" alt="" aria-hidden="true"><span style="display:block;white-space:nowrap">huffle</span></a>
+      <a href="index.html" class="wordmark" aria-label="Shuffle" style="display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:0;width:max-content;min-width:max-content;white-space:nowrap"><img class="wordmark-mark" src="/favicon.png" width="34" height="34" style="display:block;flex:0 0 34px;width:34px;height:34px;object-fit:contain" alt="" aria-hidden="true"><span style="display:block;white-space:nowrap">huffle</span></a>
       <form class="search-bar" action="/" method="get">
         <input type="text" name="q" placeholder="Search for anything...">
         <button type="submit">Search</button>
@@ -26,7 +26,7 @@
   <div class="detail-wrap">
 
     <div class="gallery">
-      <img id="main-image" src="assets/images/placeholder.svg" alt="Listing image" class="gallery-main">
+      <img id="main-image" src="assets/images/placeholder.svg" alt="2BHK flat" class="gallery-main">
       
 
       <div class="detail-desc">
@@ -55,6 +55,22 @@
       <button id="show-seller-phone" class="btn btn-outline" type="button">Buy and show mobile no</button>
       <a id="call-seller" class="btn btn-outline" hidden>Call seller</a>
       <p id="contact-feedback" class="contact-feedback" role="status" aria-live="polite"></p>
+      <button id="report-listing-button" class="report-listing-button" type="button">Report this listing</button>
+      <form id="report-listing-form" class="report-listing-form" hidden>
+        <label for="report-reason">Why are you reporting this listing?</label>
+        <select id="report-reason" name="reason" required>
+          <option value="">Choose a reason</option>
+          <option value="scam">Scam or fraud</option>
+          <option value="prohibited">Prohibited item</option>
+          <option value="misleading">Misleading information</option>
+          <option value="duplicate">Duplicate listing</option>
+          <option value="other">Other</option>
+        </select>
+        <label for="report-details">Details (optional)</label>
+        <textarea id="report-details" name="details" maxlength="1000" rows="3"></textarea>
+        <button class="btn btn-outline" type="submit">Submit report</button>
+        <p id="report-feedback" class="contact-feedback" role="status" aria-live="polite"></p>
+      </form>
     </aside>
 
   </div>

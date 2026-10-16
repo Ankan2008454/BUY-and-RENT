@@ -81,6 +81,9 @@ tbody tr:last-child td { border-bottom: 0; }
 .suspension-button { border: 0; padding: 0; background: transparent; color: #42665c; font: 600 12px var(--body); cursor: pointer; }
 .suspension-button:hover { color: #25483e; text-decoration: underline; }
 .suspension-button:disabled { opacity: .55; cursor: wait; }
+.mark-sold-button { border: 0; padding: 0; background: transparent; color: #42665c; font: 600 12px var(--body); cursor: pointer; }
+.mark-sold-button:hover { color: #25483e; text-decoration: underline; }
+.mark-sold-button:disabled { opacity: .55; cursor: wait; }
 .account-suspended { color: #a13f34; font-weight: 600; }
 
 @media (max-width: 800px) {

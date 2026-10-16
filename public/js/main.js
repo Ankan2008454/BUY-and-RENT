@@ -232,6 +232,13 @@ if (settingsButton) {
                     <button type="submit">Permanently delete account</button>
                     <p class="account-settings-message" id="delete-account-message" role="status" aria-live="polite"></p>
                 </form>
+                <section class="settings-contact" aria-labelledby="settings-contact-title">
+                    <h3 id="settings-contact-title">Contact us</h3>
+                    <a href="mailto:shuffleadmin@gmail.com">shuffleadmin@gmail.com</a>
+                    <a href="tel:7584075545">7584075545</a>
+                    <a href="tel:7586978269">7586978269</a>
+                    <a href="tel:7864999105">7864999105</a>
+                </section>
             </section>`;
         document.body.append(popup);
 

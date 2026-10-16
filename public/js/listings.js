@@ -153,11 +153,48 @@ async function loadListingDetails() {
 
         const listing = await response.json();
 
-        console.log("Loaded listing:", listing);
+        const reportButton = document.querySelector("#report-listing-button");
+        const reportForm = document.querySelector("#report-listing-form");
+        const reportFeedback = document.querySelector("#report-feedback");
+        if (reportButton && reportForm && reportFeedback) {
+            if (listing.isOwner) reportButton.hidden = true;
+            reportButton.addEventListener("click", () => {
+                if (!listing.isAuthenticated) {
+                    const returnPath = `/listing-detail.html?id=${encodeURIComponent(listingId)}`;
+                    window.location.assign(`/login.html?next=${encodeURIComponent(returnPath)}`);
+                    return;
+                }
+                reportForm.hidden = !reportForm.hidden;
+            });
+            reportForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const submitButton = reportForm.querySelector("button[type=submit]");
+                submitButton.disabled = true;
+                reportFeedback.textContent = "Sending report…";
+                try {
+                    const response = await fetch(`/api/listings/${encodeURIComponent(listingId)}/reports`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", Accept: "application/json" },
+                        body: JSON.stringify(Object.fromEntries(new FormData(reportForm)))
+                    });
+                    const result = await response.json();
+                    if (response.status === 401) {
+                        const returnPath = `/listing-detail.html?id=${encodeURIComponent(listingId)}`;
+                        return window.location.assign(`/login.html?next=${encodeURIComponent(returnPath)}`);
+                    }
+                    if (!response.ok) throw new Error(result.message || "Could not submit your report.");
+                    reportFeedback.textContent = result.message;
+                    reportForm.reset();
+                    reportButton.hidden = true;
+                } catch (error) {
+                    reportFeedback.textContent = error.message || "Could not submit your report.";
+                } finally {
+                    submitButton.disabled = false;
+                }
+            });
+        }
 
-        // The HTML page is shared by every listing, so update the browser tab
-        // title after loading the selected listing instead of showing a stale default.
-        document.title = `${listing.title || "Listing"} — Shuffle`;
+        console.log("Loaded listing:", listing);
 
         // 3. Display listing details
         document.querySelector("#listing-title").textContent =
@@ -214,7 +251,6 @@ async function loadListingDetails() {
                     return;
                 }
                 if (!await showPurchaseConfirmDialog()) return;
-
                 revealPhoneButton.disabled = true;
                 contactFeedback.textContent = "Loading seller contact…";
                 try {
