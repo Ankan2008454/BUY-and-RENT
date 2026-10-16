@@ -197,8 +197,9 @@ async function loadListingDetails() {
         console.log("Loaded listing:", listing);
 
         // 3. Display listing details
+        document.title = `${listing.title || "Listing details"} — Shuffle`;
         document.querySelector("#listing-title").textContent =
-            listing.title;
+            listing.title || "Untitled listing";
 
         document.querySelector("#listing-price").textContent =
             `₹${listing.price}`;
