@@ -60,6 +60,10 @@ async function loadListing() {
                 image.className = "listing-img";
                 image.onerror = () => { image.src = "/assets/images/placeholder.svg"; };
 
+                const listingType = document.createElement("span");
+                listingType.className = `listing-type-tag ${listing.listingType === "rent" ? "is-rent" : "is-sale"}`;
+                listingType.textContent = listing.listingType === "rent" ? "For Rent" : "For Sale";
+
                 const price = document.createElement("p");
                 price.className = "listing-price";
                 price.textContent = `₹${listing.price}`;
@@ -75,7 +79,7 @@ async function loadListing() {
                     ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(listing.createdAt))
                     : "Recently posted";
                 meta.append(location, posted);
-                card.append(image, price, title, meta);
+                card.append(image, listingType, price, title, meta);
                 listingGrid.appendChild(card);
             });
         }

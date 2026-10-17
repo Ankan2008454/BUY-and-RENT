@@ -9,6 +9,11 @@ const listingSchema = new mongoose.Schema({
         type: Number,
         required: true
     },
+    listingType: {
+        type: String,
+        enum: ["sale", "rent"],
+        default: "sale"
+    },
     location: {
         type: String,
         required: true

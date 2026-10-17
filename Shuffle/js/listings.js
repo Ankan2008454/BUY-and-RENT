@@ -212,6 +212,11 @@ async function loadListingDetails() {
 
         document.querySelector("#listing-category").textContent =
             listing.category;
+        const listingType = document.querySelector("#listing-type");
+        if (listingType) {
+            listingType.textContent = listing.listingType === "rent" ? "For Rent" : "For Sale";
+            listingType.classList.add(listing.listingType === "rent" ? "is-rent" : "is-sale");
+        }
 
         // 4. Display seller name
         document.querySelector("#seller-name").textContent =
@@ -354,6 +359,10 @@ async function loadListingDetails() {
                 this.src = "/assets/images/placeholder.svg";
             };
 
+            const listingType = document.createElement("span");
+            listingType.className = `listing-type-tag ${item.listingType === "rent" ? "is-rent" : "is-sale"}`;
+            listingType.textContent = item.listingType === "rent" ? "For Rent" : "For Sale";
+
             const price = document.createElement("p");
             price.className = "listing-price";
             price.textContent = `₹${item.price}`;
@@ -372,7 +381,7 @@ async function loadListingDetails() {
             time.textContent = "Recently posted";
 
             meta.append(location, time);
-            card.append(image, price, title, meta);
+            card.append(image, listingType, price, title, meta);
 
             similarContainer.appendChild(card);
         });

@@ -342,6 +342,9 @@ app.use("/uploads", express.static(uploadDirectory));
 app.get("/", (_req, res) => {
     res.sendFile(path.join(__dirname, "Shuffle", "index.html"));
 });
+app.get("/about", (_req, res) => {
+    res.sendFile(path.join(__dirname, "Shuffle", "about.html"));
+});
 
 app.post("/api/post", requireUser, upload.array("photos", 8), async (req, res) => {
     const uploadedBlobUrls = [];
@@ -370,6 +373,7 @@ app.post("/api/post", requireUser, upload.array("photos", 8), async (req, res) =
         const listing = new Listing({
             title: req.body.title,
             price: req.body.price,
+            listingType: req.body.listing_type === "rent" ? "rent" : "sale",
             location: req.body.location,
             description: req.body.description,
             seller: req.user._id,
@@ -675,6 +679,10 @@ app.post("/api/login",async(req,res)=>{
     });
 }
 })
+app.use((req, res, next) => {
+    if (req.method !== "GET" || !req.accepts("html")) return next();
+    res.status(404).sendFile(path.join(__dirname, "Shuffle", "404.html"));
+});
 /*app.post("/api/send-otp",(req,res)=>{
     const{phone}=req.body;
     if(!phone){
