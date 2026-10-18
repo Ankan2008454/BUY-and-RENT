@@ -25,7 +25,7 @@ if (signupForm) {
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.message || "Could not create your account.");
-            window.location.assign("/login.html?signup=success");
+            window.location.assign("/login?signup=success");
         } catch (error) {
             message.textContent = error.message || "Could not create your account. Please try again.";
         } finally {

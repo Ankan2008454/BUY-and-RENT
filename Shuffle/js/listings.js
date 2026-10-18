@@ -160,8 +160,8 @@ async function loadListingDetails() {
             if (listing.isOwner) reportButton.hidden = true;
             reportButton.addEventListener("click", () => {
                 if (!listing.isAuthenticated) {
-                    const returnPath = `/listing-detail.html?id=${encodeURIComponent(listingId)}`;
-                    window.location.assign(`/login.html?next=${encodeURIComponent(returnPath)}`);
+                    const returnPath = `/listing?id=${encodeURIComponent(listingId)}`;
+                    window.location.assign(`/login?next=${encodeURIComponent(returnPath)}`);
                     return;
                 }
                 reportForm.hidden = !reportForm.hidden;
@@ -179,8 +179,8 @@ async function loadListingDetails() {
                     });
                     const result = await response.json();
                     if (response.status === 401) {
-                        const returnPath = `/listing-detail.html?id=${encodeURIComponent(listingId)}`;
-                        return window.location.assign(`/login.html?next=${encodeURIComponent(returnPath)}`);
+                        const returnPath = `/listing?id=${encodeURIComponent(listingId)}`;
+                        return window.location.assign(`/login?next=${encodeURIComponent(returnPath)}`);
                     }
                     if (!response.ok) throw new Error(result.message || "Could not submit your report.");
                     reportFeedback.textContent = result.message;
@@ -237,8 +237,8 @@ async function loadListingDetails() {
                 revealPhoneButton.textContent = "Sign in to buy";
             }
             const redirectToSignIn = () => {
-                const returnPath = `/listing-detail.html?id=${encodeURIComponent(listingId)}`;
-                window.location.assign(`/login.html?next=${encodeURIComponent(returnPath)}`);
+                const returnPath = `/listing?id=${encodeURIComponent(listingId)}`;
+                window.location.assign(`/login?next=${encodeURIComponent(returnPath)}`);
             };
             const recordCallClick = async () => {
                 const actionResponse = await fetch(`/api/listings/${encodeURIComponent(listingId)}/contact-click`, {
@@ -346,7 +346,7 @@ async function loadListingDetails() {
 
             const card = document.createElement("a");
 
-            card.href = `listing-detail.html?id=${item._id}`;
+            card.href = `/listing?id=${item._id}`;
             card.className = "listing-card";
 
             const image = document.createElement("img");
@@ -391,7 +391,7 @@ async function loadListingDetails() {
     }
 }
 
-if (window.location.pathname.endsWith("/listing-detail.html")) {
+if (window.location.pathname.endsWith("/listing")) {
     loadListingDetails();
 }
 

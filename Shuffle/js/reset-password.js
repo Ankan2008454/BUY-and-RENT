@@ -26,7 +26,7 @@ form?.addEventListener("submit", async (event) => {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || "Could not reset your password.");
-    window.location.assign("/login.html?reset=success");
+    window.location.assign("/login?reset=success");
   } catch (error) {
     message.textContent = error.message || "Could not reset your password.";
     button.disabled = false;

@@ -148,7 +148,7 @@ const renderListings = (listings) => {
     actionCell.className = "row-actions";
     const link = document.createElement("a");
     link.className = "text-link";
-    link.href = `listing-detail.html?id=${encodeURIComponent(listing._id)}`;
+    link.href = `/listing?id=${encodeURIComponent(listing._id)}`;
     link.textContent = "View";
     actionCell.append(link);
     if ((listing.status || "active") === "active") {
@@ -221,7 +221,7 @@ const renderReports = (reports) => {
     if (report.listing) {
       const link = document.createElement("a");
       link.className = "text-link";
-      link.href = `listing-detail.html?id=${encodeURIComponent(report.listing._id)}`;
+      link.href = `/listing?id=${encodeURIComponent(report.listing._id)}`;
       link.textContent = report.listing.title || "View listing";
       listingCell.append(link);
     } else listingCell.textContent = "Listing unavailable";

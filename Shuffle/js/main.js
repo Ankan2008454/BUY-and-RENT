@@ -51,7 +51,7 @@ async function loadListing() {
                     ? photo
                     : "/assets/images/placeholder.svg";
                 const card = document.createElement("a");
-                card.href = `listing-detail.html?id=${encodeURIComponent(listing._id)}`;
+                card.href = `/listing?id=${encodeURIComponent(listing._id)}`;
                 card.className = "listing-card";
 
                 const image = document.createElement("img");
@@ -135,7 +135,7 @@ if(authArea && loggedInUser)
        <p>${JSON.parse(loggedInUser).email}</p>
     </div>
     <hr>
-    <a href="/my-listings.html">My Listings</a>
+    <a href="/my-listings">My Listings</a>
     <button class="account-settings-btn" id="settings-btn" type="button">Settings</button>
     <button class="logout-btn" id="logout-btn">
      Logout
@@ -188,7 +188,7 @@ if(avatarbtn && accountMenu)
                     const response = await fetch("/api/logout", { method: "POST" });
                     if (!response.ok) throw new Error("Sign-out request failed");
                     localStorage.removeItem("loggedInUser");
-                    window.location.href="/login.html";
+                    window.location.href="/login";
                 } catch (error) {
                     console.error("Could not end sign-in session:", error);
                     popup.querySelector(".logout-error").textContent = "Could not sign out. Please try again.";
@@ -265,7 +265,7 @@ if (settingsButton) {
             try {
                 const response = await fetch("/api/my/account/name", { method: "PATCH", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ name }) });
                 const result = await response.json();
-                if (response.status === 401) return window.location.assign("/login.html");
+                if (response.status === 401) return window.location.assign("/login");
                 if (!response.ok) throw new Error(result.message || "Could not update your username.");
                 const currentUser = JSON.parse(localStorage.getItem("loggedInUser") || "{}");
                 currentUser.name = result.name; localStorage.setItem("loggedInUser", JSON.stringify(currentUser));
@@ -283,10 +283,10 @@ if (settingsButton) {
             try {
                 const response = await fetch("/api/my/account/password", { method: "PATCH", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
                 const result = await response.json();
-                if (response.status === 401 && result.message !== "Your current password is incorrect.") return window.location.assign("/login.html");
+                if (response.status === 401 && result.message !== "Your current password is incorrect.") return window.location.assign("/login");
                 if (!response.ok) throw new Error(result.message || "Could not update your password.");
                 message.textContent = result.message; form.reset(); localStorage.removeItem("loggedInUser");
-                window.setTimeout(() => window.location.assign(result.redirectTo || "/login.html"), 1200);
+                window.setTimeout(() => window.location.assign(result.redirectTo || "/login"), 1200);
             } catch (error) { message.textContent = error.message || "Could not update your password."; message.classList.add("is-error"); button.disabled = false; }
         });
         popup.querySelector("#settings-signout").addEventListener("click", () => {
@@ -302,7 +302,7 @@ if (settingsButton) {
             try {
                 const response = await fetch("/api/my/account", { method: "DELETE", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
                 const result = await response.json();
-                if (response.status === 401 && result.message !== "Your password is incorrect. Your account was not deleted.") return window.location.assign("/login.html");
+                if (response.status === 401 && result.message !== "Your password is incorrect. Your account was not deleted.") return window.location.assign("/login");
                 if (!response.ok) throw new Error(result.message || "Could not delete your account.");
                 localStorage.removeItem("loggedInUser");
                 window.location.assign(result.redirectTo || "/");

@@ -11,9 +11,9 @@ if(loginForm)
     const adminSignIn = window.location.pathname === "/admin" &&
         new URLSearchParams(window.location.search).get("mode") === "100404";
     const requestedNext = new URLSearchParams(window.location.search).get("next") || "";
-    const returnToPostAd = requestedNext === "/post-ad.html";
-    const returnToMyListings = requestedNext === "/my-listings.html";
-    const returnToListing = /^\/listing-detail\.html\?id=[a-f\d]{24}$/i.test(requestedNext);
+    const returnToPostAd = requestedNext === "/post-ad";
+    const returnToMyListings = requestedNext === "/my-listings";
+    const returnToListing = /^\/listing\?id=[a-f\d]{24}$/i.test(requestedNext);
     if (adminSignIn) {
         document.querySelector("[data-login-title]").textContent = "Admin sign in";
         document.querySelector("[data-login-description]").textContent = "Sign in with your administrator credentials.";
@@ -52,7 +52,7 @@ if(loginForm)
             const result = await response.json();
             if (!response.ok) throw new Error(result.message || "Sign in failed.");
             if (adminSignIn) {
-                window.location.assign(result.redirectTo || "/admin.html");
+                window.location.assign(result.redirectTo || "/admin");
                 return;
             }
             localStorage.setItem("loggedInUser", JSON.stringify(result.user));

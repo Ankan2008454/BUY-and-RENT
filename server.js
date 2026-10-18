@@ -139,9 +139,6 @@ app.get("/admin", (req, res) => {
     if (req.query.mode === "100404") {
         return res.sendFile(path.join(__dirname, "Shuffle", "login.html"));
     }
-    res.redirect("/admin.html");
-});
-app.get("/admin.html", (req, res) => {
     const token = readCookie(req, ADMIN_COOKIE);
     try {
         if (token && process.env.JWT_SECRET && jwt.verify(token, process.env.JWT_SECRET).role === "admin") {
@@ -152,17 +149,35 @@ app.get("/admin.html", (req, res) => {
     }
     res.redirect("/admin?mode=100404");
 });
-app.get("/post-ad.html", async (req, res) => {
+app.get("/post-ad", async (req, res) => {
     try {
         await ensureDatabaseConnection();
         if (!(await getSessionUser(req))) {
-            return res.redirect("/login.html?next=%2Fpost-ad.html");
+            return res.redirect("/login?next=%2Fpost-ad");
         }
         res.sendFile(path.join(__dirname, "Shuffle", "post-ad.html"));
     } catch (error) {
         console.error("Failed to check sign-in before posting:", error);
-        res.redirect("/login.html?next=%2Fpost-ad.html");
+        res.redirect("/login?next=%2Fpost-ad");
     }
+});
+
+const cleanPageRoutes = {
+    "/login": "login.html",
+    "/signup": "signup.html",
+    "/forgot-password": "forgot-password.html",
+    "/reset-password": "reset-password.html",
+    "/my-listings": "my-listings.html",
+    "/listing": "listing-detail.html"
+};
+for (const [route, file] of Object.entries(cleanPageRoutes)) {
+    app.get(route, (_req, res) => res.sendFile(path.join(__dirname, "Shuffle", file)));
+}
+app.get("/index.html", (_req, res) => res.redirect(301, "/"));
+app.get(/^\/(login|signup|forgot-password|reset-password|my-listings|listing-detail|post-ad|admin)\.html$/, (req, res) => {
+    const page = req.path.slice(1, -5);
+    const cleanPath = page === "listing-detail" ? "/listing" : `/${page}`;
+    res.redirect(301, `${cleanPath}${req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : ""}`);
 });
 
 app.post("/api/admin/signin", async (req, res) => {
@@ -183,7 +198,7 @@ app.post("/api/admin/signin", async (req, res) => {
 
         const token = jwt.sign({ role: "admin" }, process.env.JWT_SECRET, { expiresIn: "8h" });
         res.cookie(ADMIN_COOKIE, token, adminSessionOptions);
-        res.json({ message: "Signed in", redirectTo: "/admin.html" });
+        res.json({ message: "Signed in", redirectTo: "/admin" });
     } catch (error) {
         console.error("Admin sign-in failed:", error);
         res.status(500).json({ message: "Unable to sign in right now." });
@@ -270,7 +285,7 @@ app.patch("/api/my/account/password", requireUser, async (req, res) => {
             }
         );
         res.clearCookie(USER_COOKIE, { ...userSessionOptions, maxAge: undefined });
-        res.json({ message: "Password updated. Sign in again with your new password.", redirectTo: "/login.html" });
+        res.json({ message: "Password updated. Sign in again with your new password.", redirectTo: "/login" });
     } catch (error) {
         console.error("Failed to update password:", error);
         res.status(500).json({ message: "Could not update your password." });
