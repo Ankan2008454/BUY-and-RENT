@@ -217,7 +217,13 @@ const cleanPageRoutes = {
     "/listing": "listing-detail.html"
 };
 for (const [route, file] of Object.entries(cleanPageRoutes)) {
-    app.get(route, (_req, res) => res.sendFile(path.join(__dirname, "Shuffle", file)));
+    app.get(route, (_req, res) => {
+        if (route === "/listing") {
+            res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+            res.setHeader("Surrogate-Control", "no-store");
+        }
+        res.sendFile(path.join(__dirname, "Shuffle", file));
+    });
 }
 app.get("/index.html", (_req, res) => res.redirect(301, "/"));
 app.get(/^\/(login|signup|forgot-password|reset-password|my-listings|listing-detail|post-ad|admin)\.html$/, (req, res) => {
