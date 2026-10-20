@@ -11,9 +11,11 @@ if(loginForm)
     const adminSignIn = window.location.pathname === "/admin" &&
         new URLSearchParams(window.location.search).get("mode") === "100404";
     const requestedNext = new URLSearchParams(window.location.search).get("next") || "";
-    const returnToPostAd = requestedNext === "/post-ad.html";
-    const returnToMyListings = requestedNext === "/my-listings.html";
-    const returnToListing = /^\/listing-detail\.html\?id=[a-f\d]{24}$/i.test(requestedNext);
+    const returnToPostAd = requestedNext === "/post-ad";
+    const returnToMyListings = requestedNext === "/my-listings";
+    const listingNextMatch = requestedNext.match(/^\/(?:listing|listing-detail\.html)\?id=([a-f\d]{24})$/i);
+    const listingReturnPath = listingNextMatch ? `/listing?id=${listingNextMatch[1]}` : "";
+    const returnToListing = Boolean(listingReturnPath);
     if (adminSignIn) {
         document.querySelector("[data-login-title]").textContent = "Admin sign in";
         document.querySelector("[data-login-description]").textContent = "Sign in with your administrator credentials.";
@@ -29,7 +31,7 @@ if(loginForm)
             ? "Sign in to post your ad."
             : returnToMyListings
                 ? "Sign in to manage your listings."
-                : "Sign in to view this listing.";
+                : "Sign in to contact the seller about this listing.";
     }
 
     loginForm.addEventListener("submit",async(event)=>{
@@ -52,11 +54,16 @@ if(loginForm)
             const result = await response.json();
             if (!response.ok) throw new Error(result.message || "Sign in failed.");
             if (adminSignIn) {
-                window.location.assign(result.redirectTo || "/admin.html");
+                window.location.assign(result.redirectTo || "/admin");
                 return;
             }
             localStorage.setItem("loggedInUser", JSON.stringify(result.user));
-            window.location.href = (returnToPostAd || returnToMyListings || returnToListing) ? requestedNext : "/";
+            const returnPath = returnToPostAd
+                ? "/post-ad"
+                : returnToMyListings
+                    ? "/my-listings"
+                    : listingReturnPath || "/";
+            window.location.assign(returnPath);
         } catch (error) {
             if (message) message.textContent = error.message || "Could not sign in. Please try again.";
             else window.alert(error.message || "Could not sign in. Please try again.");

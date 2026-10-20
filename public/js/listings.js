@@ -30,8 +30,10 @@ function showPurchaseConfirmDialog() {
         popup.addEventListener("click", (event) => {
             if (event.target === popup) finish(false);
         });
-        popup.querySelector("#cancel-purchase").addEventListener("click", () => finish(false));
-        popup.querySelector("#confirm-purchase").addEventListener("click", () => finish(true));
+        popup.querySelector("#cancel-purchase").addEventListener("click", () => finish(null));
+        popup.querySelector("#confirm-purchase").addEventListener("click", () => {
+            finish(true);
+        });
         document.addEventListener("keydown", handleKeydown);
         document.body.append(popup);
         popup.querySelector("#cancel-purchase").focus();
@@ -160,8 +162,8 @@ async function loadListingDetails() {
             if (listing.isOwner) reportButton.hidden = true;
             reportButton.addEventListener("click", () => {
                 if (!listing.isAuthenticated) {
-                    const returnPath = `/listing-detail.html?id=${encodeURIComponent(listingId)}`;
-                    window.location.assign(`/login.html?next=${encodeURIComponent(returnPath)}`);
+                    const returnPath = `/listing?id=${encodeURIComponent(listingId)}`;
+                    window.location.assign(`/login?next=${encodeURIComponent(returnPath)}`);
                     return;
                 }
                 reportForm.hidden = !reportForm.hidden;
@@ -179,8 +181,8 @@ async function loadListingDetails() {
                     });
                     const result = await response.json();
                     if (response.status === 401) {
-                        const returnPath = `/listing-detail.html?id=${encodeURIComponent(listingId)}`;
-                        return window.location.assign(`/login.html?next=${encodeURIComponent(returnPath)}`);
+                        const returnPath = `/listing?id=${encodeURIComponent(listingId)}`;
+                        return window.location.assign(`/login?next=${encodeURIComponent(returnPath)}`);
                     }
                     if (!response.ok) throw new Error(result.message || "Could not submit your report.");
                     reportFeedback.textContent = result.message;
@@ -212,12 +214,18 @@ async function loadListingDetails() {
 
         document.querySelector("#listing-category").textContent =
             listing.category;
+        const listingType = document.querySelector("#listing-type");
+        if (listingType) {
+            listingType.textContent = listing.listingType === "rent" ? "For Rent" : "For Sale";
+            listingType.classList.add(listing.listingType === "rent" ? "is-rent" : "is-sale");
+        }
 
         // 4. Display seller name
         document.querySelector("#seller-name").textContent =
             listing.seller?.name || "Seller";
 
         const revealPhoneButton = document.querySelector("#show-seller-phone");
+        const buyerHallSelect = document.querySelector("#buyer-hall");
         const callSellerLink = document.querySelector("#call-seller");
         const contactFeedback = document.querySelector("#contact-feedback");
         if (revealPhoneButton && callSellerLink && contactFeedback) {
@@ -232,14 +240,15 @@ async function loadListingDetails() {
                 revealPhoneButton.textContent = "Sign in to buy";
             }
             const redirectToSignIn = () => {
-                const returnPath = `/listing-detail.html?id=${encodeURIComponent(listingId)}`;
-                window.location.assign(`/login.html?next=${encodeURIComponent(returnPath)}`);
+                const returnPath = `/listing?id=${encodeURIComponent(listingId)}`;
+                window.location.assign(`/login?next=${encodeURIComponent(returnPath)}`);
             };
+            let buyerHall = "";
             const recordCallClick = async () => {
                 const actionResponse = await fetch(`/api/listings/${encodeURIComponent(listingId)}/contact-click`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json", Accept: "application/json" },
-                    body: JSON.stringify({ action: "call" })
+                    body: JSON.stringify({ action: "call", buyerHall })
                 });
                 const actionResult = await actionResponse.json();
                 if (!actionResponse.ok) throw new Error(actionResult.message || "Could not contact this seller.");
@@ -251,6 +260,8 @@ async function loadListingDetails() {
                     redirectToSignIn();
                     return;
                 }
+                if (!buyerHallSelect?.reportValidity()) return;
+                buyerHall = buyerHallSelect.value;
                 if (!await showPurchaseConfirmDialog()) return;
                 revealPhoneButton.disabled = true;
                 contactFeedback.textContent = "Loading seller contact…";
@@ -258,7 +269,7 @@ async function loadListingDetails() {
                     const response = await fetch(`/api/listings/${encodeURIComponent(listingId)}/contact-click`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json", Accept: "application/json" },
-                        body: JSON.stringify({ action: "show_phone" })
+                        body: JSON.stringify({ action: "show_phone", buyerHall })
                     });
                     const result = await response.json();
                     if (response.status === 401) {
@@ -341,7 +352,7 @@ async function loadListingDetails() {
 
             const card = document.createElement("a");
 
-            card.href = `listing-detail.html?id=${item._id}`;
+            card.href = `/listing?id=${item._id}`;
             card.className = "listing-card";
 
             const image = document.createElement("img");
@@ -353,6 +364,10 @@ async function loadListingDetails() {
                 this.onerror = null;
                 this.src = "/assets/images/placeholder.svg";
             };
+
+            const listingType = document.createElement("span");
+            listingType.className = `listing-type-tag ${item.listingType === "rent" ? "is-rent" : "is-sale"}`;
+            listingType.textContent = item.listingType === "rent" ? "For Rent" : "For Sale";
 
             const price = document.createElement("p");
             price.className = "listing-price";
@@ -372,7 +387,7 @@ async function loadListingDetails() {
             time.textContent = "Recently posted";
 
             meta.append(location, time);
-            card.append(image, price, title, meta);
+            card.append(image, listingType, price, title, meta);
 
             similarContainer.appendChild(card);
         });
@@ -382,7 +397,7 @@ async function loadListingDetails() {
     }
 }
 
-if (window.location.pathname.endsWith("/listing-detail.html")) {
+if (window.location.pathname.endsWith("/listing") || window.location.pathname.endsWith("/listing-detail.html")) {
     loadListingDetails();
 }
 

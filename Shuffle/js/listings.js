@@ -397,7 +397,7 @@ async function loadListingDetails() {
     }
 }
 
-if (window.location.pathname.endsWith("/listing")) {
+if (window.location.pathname.endsWith("/listing") || window.location.pathname.endsWith("/listing-detail.html")) {
     loadListingDetails();
 }
 
