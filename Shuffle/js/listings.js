@@ -155,6 +155,16 @@ async function loadListingDetails() {
 
         const listing = await response.json();
 
+        const postedTime = document.querySelector("#listing-posted-time");
+        if (postedTime) postedTime.textContent = formatListingPostedTime(listing.createdAt);
+        const sellerSince = document.querySelector("#seller-since");
+        const sellerCreatedAt = listing.seller?.createdAt ? new Date(listing.seller.createdAt) : null;
+        if (sellerSince) {
+            sellerSince.textContent = sellerCreatedAt && Number.isFinite(sellerCreatedAt.getTime())
+                ? `Member since ${sellerCreatedAt.getFullYear()}`
+                : "Member since date unavailable";
+        }
+
         const reportButton = document.querySelector("#report-listing-button");
         const reportForm = document.querySelector("#report-listing-form");
         const reportFeedback = document.querySelector("#report-feedback");
@@ -395,6 +405,26 @@ async function loadListingDetails() {
     } catch (error) {
         console.error("Error loading listing:", error);
     }
+}
+
+function formatListingPostedTime(value) {
+    const date = value ? new Date(value) : null;
+    if (!date || !Number.isFinite(date.getTime())) return "Date unavailable";
+    const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+    if (seconds < 60) return "Just now";
+    if (seconds < 3600) {
+        const minutes = Math.floor(seconds / 60);
+        return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+    }
+    if (seconds < 86400) {
+        const hours = Math.floor(seconds / 3600);
+        return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+    }
+    if (seconds < 7 * 86400) {
+        const days = Math.floor(seconds / 86400);
+        return `${days} day${days === 1 ? "" : "s"} ago`;
+    }
+    return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
 }
 
 if (window.location.pathname.endsWith("/listing") || window.location.pathname.endsWith("/listing-detail.html")) {

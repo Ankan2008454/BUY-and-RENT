@@ -653,7 +653,7 @@ app.patch("/api/admin/users/:id/suspension", requireAdmin, async (req, res) => {
 });
 app.get("/api/listings/:id",async(req,res)=>{
     try{
-        const listing=await Listing.findById(req.params.id).populate("seller", "name");
+        const listing=await Listing.findById(req.params.id).populate("seller", "name createdAt");
         if(!listing)
         {
             return res.status(404).json({
