@@ -4,5 +4,12 @@
     "server.js": {
       "includeFiles": "{Shuffle/**,img/**}"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/listing-detail.html",
+      "destination": "/listing",
+      "permanent": false
+    }
+  ]
 }
