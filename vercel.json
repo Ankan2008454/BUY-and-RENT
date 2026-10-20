@@ -10,6 +10,11 @@
       "source": "/listing-detail.html",
       "destination": "/listing",
       "permanent": false
+    },
+    {
+      "source": "/login.html",
+      "destination": "/login",
+      "permanent": false
     }
   ]
 }
