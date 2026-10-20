@@ -73,7 +73,11 @@ async function loadListing() {
                 const meta = document.createElement("div");
                 meta.className = "listing-meta";
                 const location = document.createElement("span");
-                location.textContent = listing.location ? `Hall-${listing.location}` : "Location unavailable";
+                location.textContent = listing.location
+                    ? (/^hall\b/i.test(listing.location)
+                        ? listing.location
+                        : `Hall ${listing.location.replace(/^[-\s]+/, "")}`)
+                    : "Location unavailable";
                 const posted = document.createElement("span");
                 posted.textContent = listing.createdAt
                     ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(listing.createdAt))
