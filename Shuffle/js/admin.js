@@ -3,6 +3,7 @@ const listingsBody = document.querySelector("[data-listings-body]");
 const usersBody = document.querySelector("[data-users-body]");
 const contactClicksBody = document.querySelector("[data-contact-clicks-body]");
 const reportsBody = document.querySelector("[data-reports-body]");
+const pageViewsBody = document.querySelector("[data-page-views-body]");
 const signoutButton = document.querySelector("[data-admin-signout]");
 
 signoutButton?.addEventListener("click", async () => {
@@ -260,6 +261,18 @@ const renderReports = (reports) => {
   reportsBody.replaceChildren(...rows);
 };
 
+const renderPageViews = (pageViews) => {
+  if (!pageViews.length) return showEmpty(pageViewsBody, 3, "No page views recorded yet.");
+  const rows = pageViews.map((pageView) => {
+    const row = document.createElement("tr");
+    addCell(row, pageView.path);
+    addCell(row, Number(pageView.totalOpens).toLocaleString());
+    addCell(row, Number(pageView.uniqueVisitors).toLocaleString());
+    return row;
+  });
+  pageViewsBody.replaceChildren(...rows);
+};
+
 const loadDashboard = async () => {
   try {
     const response = await fetch("/api/admin/dashboard", {
@@ -279,6 +292,7 @@ const loadDashboard = async () => {
     renderUsers(data.users || []);
     renderContactClicks(data.contactClicks || []);
     renderReports(data.reports || []);
+    renderPageViews(data.pageViews || []);
     dashboardMessage.textContent = "Data updated just now.";
   } catch (error) {
     dashboardMessage.textContent = error.message || "Unable to load marketplace data.";
@@ -286,6 +300,7 @@ const loadDashboard = async () => {
     showEmpty(usersBody, 6, "Could not load users. Refresh to try again.");
     showEmpty(contactClicksBody, 4, "Could not load contact activity. Refresh to try again.");
     showEmpty(reportsBody, 7, "Could not load reports. Refresh to try again.");
+    showEmpty(pageViewsBody, 3, "Could not load page views. Refresh to try again.");
   }
 };
 

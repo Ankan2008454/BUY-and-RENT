@@ -5,6 +5,7 @@ const Listing = require("./models/Listing");
 const User = require("./models/User");
 const ContactClick = require("./models/ContactClick");
 const ListingReport = require("./models/ListingReport");
+const PageView = require("./models/PageView");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
@@ -66,6 +67,34 @@ app.use("/api", async (_req, res, next) => {
         res.status(503).json({ message: "Marketplace data is temporarily unavailable. Check the server database configuration." });
     }
 });
+
+app.post("/api/page-views", async (req, res) => {
+    const pagePath = req.body?.path;
+    if (typeof pagePath !== "string" || pagePath.length > 200 || !/^\/[a-zA-Z0-9/_-]*$/.test(pagePath)) {
+        return res.status(400).json({ message: "Invalid page path" });
+    }
+
+    let visitorId = readCookie(req, "site_visitor_id");
+    if (!visitorId || !/^[a-f0-9-]{36}$/i.test(visitorId)) {
+        visitorId = crypto.randomUUID();
+        res.cookie("site_visitor_id", visitorId, {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production",
+            path: "/",
+            maxAge: 365 * 24 * 60 * 60 * 1000
+        });
+    }
+
+    try {
+        await PageView.create({ path: pagePath, visitorId });
+        res.sendStatus(204);
+    } catch (error) {
+        console.error("Failed to record page view:", error);
+        res.status(500).json({ message: "Could not record page view" });
+    }
+});
+
 app.use("/api", authRoutes);
 
 const ADMIN_COOKIE = "shuffle_admin_session";
@@ -487,7 +516,7 @@ app.patch("/api/my/listings/:id/sold", requireUser, async (req, res) => {
 
 app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
     try {
-        const [totalListings, totalUsers, needsReview, listings, users, contactClicks, reports] = await Promise.all([
+        const [totalListings, totalUsers, needsReview, listings, users, contactClicks, reports, pageViews] = await Promise.all([
             Listing.countDocuments(),
             User.countDocuments(),
             Listing.countDocuments({ status: "pending" }),
@@ -512,7 +541,13 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
                 .limit(100)
                 .populate("listing", "title category status")
                 .populate("reporter", "name email")
-                .lean()
+                .lean(),
+            PageView.aggregate([
+                { $group: { _id: { path: "$path", visitorId: "$visitorId" }, opens: { $sum: 1 } } },
+                { $group: { _id: "$_id.path", totalOpens: { $sum: "$opens" }, uniqueVisitors: { $sum: 1 } } },
+                { $project: { _id: 0, path: "$_id", totalOpens: 1, uniqueVisitors: 1 } },
+                { $sort: { path: 1 } }
+            ])
         ]);
 
         res.json({
@@ -520,7 +555,8 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
             listings,
             users,
             contactClicks,
-            reports
+            reports,
+            pageViews
         });
     } catch (error) {
         console.error("Failed to fetch admin dashboard:", error);
