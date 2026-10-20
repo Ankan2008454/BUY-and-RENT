@@ -11,14 +11,6 @@ function showPurchaseConfirmDialog() {
             <div class="logout-box" role="dialog" aria-modal="true" aria-labelledby="purchase-confirm-title" aria-describedby="purchase-confirm-message" tabindex="-1">
                 <h2 id="purchase-confirm-title">Ready to buy?</h2>
                 <p id="purchase-confirm-message">Continue to reveal the seller’s phone number and contact them about buying this item. The purchase is not complete until you arrange it with the seller.</p>
-                <label for="buyer-hall">Your hall</label>
-                <select id="buyer-hall" name="buyerHall" required>
-                    <option value="">Select your hall</option>
-                    <option>Hall 1</option><option>Hall 2</option><option>Hall 3</option><option>Hall 4</option>
-                    <option>Hall 5</option><option>Hall 6</option><option>Hall 7</option><option>Hall 8</option>
-                    <option>Hall 9</option><option>Hall 10</option><option>Hall 11</option><option>Hall 12</option>
-                    <option>Hall 13</option><option>Hall 14</option>
-                </select>
                 <div class="logout-actions">
                     <button id="cancel-purchase" type="button">Cancel</button>
                     <button id="confirm-purchase" type="button">Continue</button>
@@ -40,9 +32,7 @@ function showPurchaseConfirmDialog() {
         });
         popup.querySelector("#cancel-purchase").addEventListener("click", () => finish(null));
         popup.querySelector("#confirm-purchase").addEventListener("click", () => {
-            const hallSelect = popup.querySelector("#buyer-hall");
-            if (!hallSelect.reportValidity()) return;
-            finish(hallSelect.value);
+            finish(true);
         });
         document.addEventListener("keydown", handleKeydown);
         document.body.append(popup);
@@ -235,6 +225,7 @@ async function loadListingDetails() {
             listing.seller?.name || "Seller";
 
         const revealPhoneButton = document.querySelector("#show-seller-phone");
+        const buyerHallSelect = document.querySelector("#buyer-hall");
         const callSellerLink = document.querySelector("#call-seller");
         const contactFeedback = document.querySelector("#contact-feedback");
         if (revealPhoneButton && callSellerLink && contactFeedback) {
@@ -269,8 +260,9 @@ async function loadListingDetails() {
                     redirectToSignIn();
                     return;
                 }
-                buyerHall = await showPurchaseConfirmDialog();
-                if (!buyerHall) return;
+                if (!buyerHallSelect?.reportValidity()) return;
+                buyerHall = buyerHallSelect.value;
+                if (!await showPurchaseConfirmDialog()) return;
                 revealPhoneButton.disabled = true;
                 contactFeedback.textContent = "Loading seller contact…";
                 try {

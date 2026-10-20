@@ -318,8 +318,6 @@
 .purchase-cancel-button { background: white; color: var(--ink); }
 .purchase-confirm-button { border-color: var(--primary) !important; background: var(--primary); color: white; }
 .purchase-confirm-actions button:focus-visible { outline: 3px solid var(--ink-soft); outline-offset: 2px; }
-.purchase-confirm-popup #buyer-hall { display: block; width: 100%; margin: 8px 0 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--ink); font: inherit; }
-.purchase-confirm-popup label[for="buyer-hall"] { display: block; text-align: left; font-size: 13px; font-weight: 600; }
 
 @media (max-width: 800px) {
   .detail-wrap { grid-template-columns: 1fr; }
