@@ -210,7 +210,7 @@ const renderUsers = (users) => {
 };
 
 const renderContactClicks = (contactClicks) => {
-  if (!contactClicks.length) return showEmpty(contactClicksBody, 4, "No phone or call activity yet.");
+  if (!contactClicks.length) return showEmpty(contactClicksBody, 5, "No phone or call activity yet.");
   const rows = contactClicks.map((click) => {
     const row = document.createElement("tr");
     const buyer = click.buyer;
@@ -218,6 +218,7 @@ const renderContactClicks = (contactClicks) => {
       ? [buyer.name || "User", buyer.email, buyer.phone].filter(Boolean).join(" · ")
       : "Guest";
     addCell(row, buyerDetails);
+    addCell(row, click.buyerHall || "—");
     addCell(row, click.listing?.title || "Listing unavailable");
     const actionLabel = click.action === "purchase_confirmed"
       ? "Purchase confirmed"
@@ -326,7 +327,7 @@ const loadDashboard = async () => {
     dashboardMessage.textContent = error.message || "Unable to load marketplace data.";
     showEmpty(listingsBody, 6, "Could not load listings. Refresh to try again.");
     showEmpty(usersBody, 6, "Could not load users. Refresh to try again.");
-    showEmpty(contactClicksBody, 4, "Could not load contact activity. Refresh to try again.");
+    showEmpty(contactClicksBody, 5, "Could not load contact activity. Refresh to try again.");
     showEmpty(reportsBody, 7, "Could not load reports. Refresh to try again.");
     showEmpty(pageViewsBody, 3, "Could not load page views. Refresh to try again.");
     if (listingStorageDetail) listingStorageDetail.textContent = "Could not load listing storage. Refresh to try again.";

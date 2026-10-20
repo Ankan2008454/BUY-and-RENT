@@ -11,6 +11,14 @@ function showPurchaseConfirmDialog() {
             <div class="logout-box" role="dialog" aria-modal="true" aria-labelledby="purchase-confirm-title" aria-describedby="purchase-confirm-message" tabindex="-1">
                 <h2 id="purchase-confirm-title">Ready to buy?</h2>
                 <p id="purchase-confirm-message">Continue to reveal the seller’s phone number and contact them about buying this item. The purchase is not complete until you arrange it with the seller.</p>
+                <label for="buyer-hall">Your hall</label>
+                <select id="buyer-hall" name="buyerHall" required>
+                    <option value="">Select your hall</option>
+                    <option>Hall 1</option><option>Hall 2</option><option>Hall 3</option><option>Hall 4</option>
+                    <option>Hall 5</option><option>Hall 6</option><option>Hall 7</option><option>Hall 8</option>
+                    <option>Hall 9</option><option>Hall 10</option><option>Hall 11</option><option>Hall 12</option>
+                    <option>Hall 13</option><option>Hall 14</option>
+                </select>
                 <div class="logout-actions">
                     <button id="cancel-purchase" type="button">Cancel</button>
                     <button id="confirm-purchase" type="button">Continue</button>
@@ -30,8 +38,12 @@ function showPurchaseConfirmDialog() {
         popup.addEventListener("click", (event) => {
             if (event.target === popup) finish(false);
         });
-        popup.querySelector("#cancel-purchase").addEventListener("click", () => finish(false));
-        popup.querySelector("#confirm-purchase").addEventListener("click", () => finish(true));
+        popup.querySelector("#cancel-purchase").addEventListener("click", () => finish(null));
+        popup.querySelector("#confirm-purchase").addEventListener("click", () => {
+            const hallSelect = popup.querySelector("#buyer-hall");
+            if (!hallSelect.reportValidity()) return;
+            finish(hallSelect.value);
+        });
         document.addEventListener("keydown", handleKeydown);
         document.body.append(popup);
         popup.querySelector("#cancel-purchase").focus();
@@ -240,11 +252,12 @@ async function loadListingDetails() {
                 const returnPath = `/listing?id=${encodeURIComponent(listingId)}`;
                 window.location.assign(`/login?next=${encodeURIComponent(returnPath)}`);
             };
+            let buyerHall = "";
             const recordCallClick = async () => {
                 const actionResponse = await fetch(`/api/listings/${encodeURIComponent(listingId)}/contact-click`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json", Accept: "application/json" },
-                    body: JSON.stringify({ action: "call" })
+                    body: JSON.stringify({ action: "call", buyerHall })
                 });
                 const actionResult = await actionResponse.json();
                 if (!actionResponse.ok) throw new Error(actionResult.message || "Could not contact this seller.");
@@ -256,14 +269,15 @@ async function loadListingDetails() {
                     redirectToSignIn();
                     return;
                 }
-                if (!await showPurchaseConfirmDialog()) return;
+                buyerHall = await showPurchaseConfirmDialog();
+                if (!buyerHall) return;
                 revealPhoneButton.disabled = true;
                 contactFeedback.textContent = "Loading seller contact…";
                 try {
                     const response = await fetch(`/api/listings/${encodeURIComponent(listingId)}/contact-click`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json", Accept: "application/json" },
-                        body: JSON.stringify({ action: "show_phone" })
+                        body: JSON.stringify({ action: "show_phone", buyerHall })
                     });
                     const result = await response.json();
                     if (response.status === 401) {

@@ -670,12 +670,15 @@ app.get("/api/listings/:id",async(req,res)=>{
     }
 })
 app.post("/api/listings/:id/contact-click", async (req, res) => {
-    const { action } = req.body || {};
+    const { action, buyerHall } = req.body || {};
     if (!mongoose.isValidObjectId(req.params.id)) {
         return res.status(400).json({ message: "Invalid listing ID" });
     }
     if (!["show_phone", "call"].includes(action)) {
         return res.status(400).json({ message: "Invalid contact action" });
+    }
+    if (!/^Hall (?:[1-9]|1[0-4])$/.test(buyerHall || "")) {
+        return res.status(400).json({ message: "Select your hall before contacting the seller." });
     }
     try {
         const listing = await Listing.findById(req.params.id).populate("seller", "name phone");
@@ -691,7 +694,8 @@ app.post("/api/listings/:id/contact-click", async (req, res) => {
         await ContactClick.create({
             listing: listing._id,
             buyer: buyer?._id || null,
-            action
+            action,
+            buyerHall
         });
         res.json({
             sellerName: listing.seller?.name || "Seller",

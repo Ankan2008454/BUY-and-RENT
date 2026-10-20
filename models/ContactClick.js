@@ -11,6 +11,11 @@ const contactClickSchema = new mongoose.Schema({
         ref: "User",
         default: null
     },
+    buyerHall: {
+        type: String,
+        enum: Array.from({ length: 14 }, (_, index) => `Hall ${index + 1}`),
+        required: true
+    },
     action: {
         type: String,
         enum: ["show_phone", "call", "purchase_confirmed"],
