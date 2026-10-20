@@ -6,6 +6,7 @@ const User = require("./models/User");
 const ContactClick = require("./models/ContactClick");
 const ListingReport = require("./models/ListingReport");
 const PageView = require("./models/PageView");
+const PageVisitor = require("./models/PageVisitor");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
@@ -87,7 +88,26 @@ app.post("/api/page-views", async (req, res) => {
     }
 
     try {
-        await PageView.create({ path: pagePath, visitorId });
+        await PageView.updateOne(
+            { path: pagePath },
+            { $inc: { totalOpens: 1 }, $setOnInsert: { path: pagePath } },
+            { upsert: true }
+        ).catch(async (error) => {
+            if (error.code !== 11000) throw error;
+            await PageView.updateOne({ path: pagePath }, { $inc: { totalOpens: 1 } });
+        });
+
+        const day = new Date();
+        day.setUTCHours(0, 0, 0, 0);
+        const expiresAt = new Date(day.getTime() + 31 * 24 * 60 * 60 * 1000);
+        await PageVisitor.updateOne(
+            { path: pagePath, visitorId, day },
+            { $setOnInsert: { path: pagePath, visitorId, day, expiresAt } },
+            { upsert: true }
+        ).catch((error) => {
+            if (error.code !== 11000) throw error;
+        });
+
         res.sendStatus(204);
     } catch (error) {
         console.error("Failed to record page view:", error);
@@ -516,7 +536,7 @@ app.patch("/api/my/listings/:id/sold", requireUser, async (req, res) => {
 
 app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
     try {
-        const [totalListings, totalUsers, needsReview, listings, users, contactClicks, reports, pageViews] = await Promise.all([
+        const [totalListings, totalUsers, needsReview, listings, users, contactClicks, reports, pageViews, recentPageVisitors] = await Promise.all([
             Listing.countDocuments(),
             User.countDocuments(),
             Listing.countDocuments({ status: "pending" }),
@@ -542,13 +562,20 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
                 .populate("listing", "title category status")
                 .populate("reporter", "name email")
                 .lean(),
-            PageView.aggregate([
-                { $group: { _id: { path: "$path", visitorId: "$visitorId" }, opens: { $sum: 1 } } },
-                { $group: { _id: "$_id.path", totalOpens: { $sum: "$opens" }, uniqueVisitors: { $sum: 1 } } },
-                { $project: { _id: 0, path: "$_id", totalOpens: 1, uniqueVisitors: 1 } },
-                { $sort: { path: 1 } }
+            PageView.find().sort({ path: 1 }).select("path totalOpens").lean(),
+            PageVisitor.aggregate([
+                { $match: { day: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } } },
+                { $group: { _id: { path: "$path", visitorId: "$visitorId" } } },
+                { $group: { _id: "$_id.path", uniqueVisitors: { $sum: 1 } } }
             ])
         ]);
+
+        const visitorsByPath = new Map(recentPageVisitors.map((row) => [row._id, row.uniqueVisitors]));
+        const pageViewStats = pageViews.map((row) => ({
+            path: row.path,
+            totalOpens: row.totalOpens,
+            uniqueVisitors: visitorsByPath.get(row.path) || 0
+        }));
 
         res.json({
             stats: { totalListings, totalUsers, needsReview },
@@ -556,7 +583,7 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
             users,
             contactClicks,
             reports,
-            pageViews
+            pageViews: pageViewStats
         });
     } catch (error) {
         console.error("Failed to fetch admin dashboard:", error);
