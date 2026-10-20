@@ -4,6 +4,10 @@ const usersBody = document.querySelector("[data-users-body]");
 const contactClicksBody = document.querySelector("[data-contact-clicks-body]");
 const reportsBody = document.querySelector("[data-reports-body]");
 const pageViewsBody = document.querySelector("[data-page-views-body]");
+const listingStorageValue = document.querySelector("[data-listing-storage]");
+const listingStorageDetail = document.querySelector("[data-listing-storage-detail]");
+const listingStorageMeter = document.querySelector("[data-listing-storage-meter]");
+const listingStorageMeterTrack = listingStorageMeter?.parentElement;
 const signoutButton = document.querySelector("[data-admin-signout]");
 
 signoutButton?.addEventListener("click", async () => {
@@ -27,6 +31,20 @@ const formatDate = (date) => {
   return Number.isNaN(parsed.getTime())
     ? "—"
     : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(parsed);
+};
+
+const formatBytes = (bytes) => {
+  const value = Number(bytes);
+  if (!Number.isFinite(value) || value < 0) return "—";
+  if (value < 1024) return `${value} B`;
+  const units = ["KiB", "MiB", "GiB"];
+  let scaled = value / 1024;
+  let unit = units[0];
+  for (let index = 1; scaled >= 1024 && index < units.length; index += 1) {
+    scaled /= 1024;
+    unit = units[index];
+  }
+  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(scaled)} ${unit}`;
 };
 
 const addCell = (row, value, className) => {
@@ -288,6 +306,16 @@ const loadDashboard = async () => {
     document.querySelector("[data-total-listings]").textContent = data.stats.totalListings;
     document.querySelector("[data-total-users]").textContent = data.stats.totalUsers;
     document.querySelector("[data-needs-review]").textContent = data.stats.needsReview;
+    const listingStorage = data.listingStorage || {};
+    const usedBytes = Number(listingStorage.bytes) || 0;
+    const limitBytes = Number(listingStorage.databaseLimitBytes) || 0;
+    const usedPercent = limitBytes > 0 ? Math.min(100, (usedBytes / limitBytes) * 100) : 0;
+    if (listingStorageValue) listingStorageValue.textContent = formatBytes(usedBytes);
+    if (listingStorageDetail) {
+      listingStorageDetail.textContent = `${Number(listingStorage.listings || 0).toLocaleString()} listings · ${usedPercent.toFixed(2)}% of ${formatBytes(limitBytes)} database limit`;
+    }
+    if (listingStorageMeter) listingStorageMeter.style.width = `${usedPercent}%`;
+    if (listingStorageMeterTrack) listingStorageMeterTrack.setAttribute("aria-valuenow", usedPercent.toFixed(2));
     renderListings(data.listings || []);
     renderUsers(data.users || []);
     renderContactClicks(data.contactClicks || []);
@@ -301,6 +329,7 @@ const loadDashboard = async () => {
     showEmpty(contactClicksBody, 4, "Could not load contact activity. Refresh to try again.");
     showEmpty(reportsBody, 7, "Could not load reports. Refresh to try again.");
     showEmpty(pageViewsBody, 3, "Could not load page views. Refresh to try again.");
+    if (listingStorageDetail) listingStorageDetail.textContent = "Could not load listing storage. Refresh to try again.";
   }
 };
 

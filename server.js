@@ -83,7 +83,7 @@ app.post("/api/page-views", async (req, res) => {
             sameSite: "lax",
             secure: process.env.NODE_ENV === "production",
             path: "/",
-            maxAge: 365 * 24 * 60 * 60 * 1000
+            maxAge: 10 * 365 * 24 * 60 * 60 * 1000
         });
     }
 
@@ -97,12 +97,9 @@ app.post("/api/page-views", async (req, res) => {
             await PageView.updateOne({ path: pagePath }, { $inc: { totalOpens: 1 } });
         });
 
-        const day = new Date();
-        day.setUTCHours(0, 0, 0, 0);
-        const expiresAt = new Date(day.getTime() + 31 * 24 * 60 * 60 * 1000);
         await PageVisitor.updateOne(
-            { path: pagePath, visitorId, day },
-            { $setOnInsert: { path: pagePath, visitorId, day, expiresAt } },
+            { path: pagePath, visitorId },
+            { $setOnInsert: { path: pagePath, visitorId } },
             { upsert: true }
         ).catch((error) => {
             if (error.code !== 11000) throw error;
@@ -536,7 +533,7 @@ app.patch("/api/my/listings/:id/sold", requireUser, async (req, res) => {
 
 app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
     try {
-        const [totalListings, totalUsers, needsReview, listings, users, contactClicks, reports, pageViews, recentPageVisitors] = await Promise.all([
+        const [totalListings, totalUsers, needsReview, listings, users, contactClicks, reports, pageViews, pageVisitors, listingCollectionStats] = await Promise.all([
             Listing.countDocuments(),
             User.countDocuments(),
             Listing.countDocuments({ status: "pending" }),
@@ -564,18 +561,19 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
                 .lean(),
             PageView.find().sort({ path: 1 }).select("path totalOpens").lean(),
             PageVisitor.aggregate([
-                { $match: { day: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } } },
-                { $group: { _id: { path: "$path", visitorId: "$visitorId" } } },
-                { $group: { _id: "$_id.path", uniqueVisitors: { $sum: 1 } } }
-            ])
+                { $group: { _id: "$path", uniqueVisitors: { $sum: 1 } } }
+            ]),
+            mongoose.connection.db.command({ collStats: Listing.collection.collectionName, scale: 1 })
         ]);
 
-        const visitorsByPath = new Map(recentPageVisitors.map((row) => [row._id, row.uniqueVisitors]));
+        const visitorsByPath = new Map(pageVisitors.map((row) => [row._id, row.uniqueVisitors]));
         const pageViewStats = pageViews.map((row) => ({
             path: row.path,
             totalOpens: row.totalOpens,
             uniqueVisitors: visitorsByPath.get(row.path) || 0
         }));
+        const listingStorageBytes = listingCollectionStats.totalSize
+            ?? (listingCollectionStats.storageSize || 0) + (listingCollectionStats.totalIndexSize || 0);
 
         res.json({
             stats: { totalListings, totalUsers, needsReview },
@@ -583,7 +581,12 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
             users,
             contactClicks,
             reports,
-            pageViews: pageViewStats
+            pageViews: pageViewStats,
+            listingStorage: {
+                bytes: listingStorageBytes,
+                listings: listingCollectionStats.count || 0,
+                databaseLimitBytes: 512 * 1024 * 1024
+            }
         });
     } catch (error) {
         console.error("Failed to fetch admin dashboard:", error);

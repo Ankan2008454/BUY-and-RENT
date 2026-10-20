@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="/favicon.png?v=4">
   <title>Admin dashboard — Shuffle</title>
-  <link rel="stylesheet" href="css/admin.css?v=2">
+  <link rel="stylesheet" href="css/admin.css?v=3">
 </head>
 
 <body class="admin-body">
@@ -19,6 +19,7 @@
       <a href="#users">Users</a>
       <a href="#contact-activity">Contact activity</a>
       <a href="#page-views">Page views</a>
+      <a href="#storage">Storage</a>
     </nav>
     <a class="back-link" href="/">← Back to marketplace</a>
   </aside>
@@ -147,14 +148,33 @@
           <p class="eyebrow">SITE TRAFFIC</p>
           <h2>Page opens</h2>
         </div>
-        <p class="section-note">All-time opens and unique anonymous browsers over the last 30 days</p>
+        <p class="section-note">All-time opens and unique anonymous browsers</p>
       </div>
       <div class="table-card">
         <div class="table-scroll">
           <table>
-            <thead><tr><th>Page</th><th>All-time opens</th><th>Unique visitors (30 days)</th></tr></thead>
+            <thead><tr><th>Page</th><th>All-time opens</th><th>All-time unique visitors</th></tr></thead>
             <tbody data-page-views-body><tr><td colspan="3" class="empty-state">Loading page views…</td></tr></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+    <section id="storage" class="admin-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DATABASE CAPACITY</p>
+          <h2>Listing storage</h2>
+        </div>
+        <p class="section-note">Listing records and indexes in MongoDB. Uploaded photo files are stored separately.</p>
+      </div>
+      <div class="storage-card">
+        <div class="storage-summary">
+          <p>Listing data used</p>
+          <strong data-listing-storage>—</strong>
+          <span data-listing-storage-detail>Loading listing storage…</span>
+        </div>
+        <div class="storage-meter" role="progressbar" aria-label="Listing database space used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span data-listing-storage-meter></span>
         </div>
       </div>
     </section>
