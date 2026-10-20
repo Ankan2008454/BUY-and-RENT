@@ -76,7 +76,7 @@ async function loadListing() {
                 location.textContent = listing.location
                     ? (/^hall\b/i.test(listing.location)
                         ? listing.location
-                        : `Hall ${listing.location.replace(/^[-\s]+/, "")}`)
+                        : `${listing.location.replace(/^[-\s]+/, "")}`)
                     : "Location unavailable";
                 const posted = document.createElement("span");
                 posted.textContent = listing.createdAt
