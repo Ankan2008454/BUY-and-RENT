@@ -309,8 +309,8 @@ h1, h2, h3 {
     background: var(--paper);
 }
 
-/* The home header can wrap to multiple lines, so keep it in document flow. */
-.header-style .site-header { position: sticky; }
+/* Reserve space for the fixed home header, including its category navigation. */
+.header-style { height: 125px; }
 
 .header-row {
   display: flex;
@@ -681,11 +681,11 @@ h1, h2, h3 {
   .listing-grid { grid-template-columns: repeat(2, 1fr); }
   .header-row { flex-wrap: wrap; }
   .search-bar { order: 3; flex-basis: 100%; }
-  .header-style + .hero { padding-top: 30px; }
+  .header-style { height: 192px; }
 }
 
 @media (max-width: 560px) {
-  .site-header { position: sticky; }
+  .header-style { height: 156px; }
   .header-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
