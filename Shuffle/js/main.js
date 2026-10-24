@@ -1,6 +1,13 @@
 async function loadListing() {
-    const loadingScreen = document.querySelector("#listings-loading");
-    loadingScreen?.classList.add("is-visible");
+    const listingGrid = document.querySelector("#listing-grid");
+    if (listingGrid) {
+        const loader = document.createElement("div");
+        loader.className = "shuffle-loader";
+        loader.setAttribute("role", "status");
+        loader.setAttribute("aria-label", "Loading listings");
+        loader.innerHTML = '<span class="shuffle-loader-orbit" aria-hidden="true"><i></i><i></i><i></i><img src="/favicon.png" alt=""></span><span class="shuffle-loader-label">Shuffle</span>';
+        listingGrid.replaceChildren(loader);
+    }
     try {
         const response = await fetch("/api/listings", { cache: "no-store" });
 
@@ -122,8 +129,6 @@ async function loadListing() {
             message.textContent = "Listings could not load right now. Please refresh and try again.";
             listingGrid.append(message);
         }
-    } finally {
-        loadingScreen?.classList.remove("is-visible");
     }
 }
 
