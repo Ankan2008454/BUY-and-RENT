@@ -5,14 +5,6 @@ async function loadListing() {
         if (remaining > 0) await new Promise((resolve) => window.setTimeout(resolve, remaining));
     };
     const listingGrid = document.querySelector("#listing-grid");
-    if (listingGrid) {
-        const loader = document.createElement("div");
-        loader.className = "shuffle-loader";
-        loader.setAttribute("role", "status");
-        loader.setAttribute("aria-label", "Loading listings");
-        loader.innerHTML = '<span class="shuffle-loader-orbit" aria-hidden="true"><span></span><span></span><span></span><img src="/favicon.png" alt=""></span><span class="shuffle-loader-label">Shuffle</span>';
-        listingGrid.replaceChildren(loader);
-    }
     try {
         const response = await fetch("/api/listings", { cache: "no-store" });
 

@@ -10,6 +10,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Shuffle — Buy, Sell &amp; Rent Near You</title>
 <link rel="stylesheet" href="css/style.css?v=25">
+<style>
+  /* Keep the loader correctly sized and animated even if a cached deployment misses the main stylesheet. */
+  .shuffle-loader{grid-column:1/-1;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#28634d}
+  .shuffle-loader-orbit{position:relative;width:132px;height:132px;display:grid;place-items:center}
+  .shuffle-loader-orbit>span{position:absolute;width:66px;height:66px;box-sizing:border-box;border:2px solid rgba(0,128,55,.22);border-radius:50%;animation:shuffle-ripple 1.2s ease-out infinite}
+  .shuffle-loader-orbit>span:nth-child(2){animation-delay:.4s}
+  .shuffle-loader-orbit>span:nth-child(3){animation-delay:.8s}
+  .shuffle-loader-orbit>img{position:relative;z-index:1;width:54px;height:54px;max-width:54px;object-fit:contain;border-radius:50%}
+  .shuffle-loader-label{font:600 14px/1.4 Inter,Arial,sans-serif;letter-spacing:.04em}
+  @keyframes shuffle-ripple{0%{transform:scale(.72);opacity:.6}70%,100%{transform:scale(2.05);opacity:0}}
+</style>
 </head>
 <body>
 <div class="header-style">
@@ -56,7 +67,7 @@
 
   <div class="listing-grid" id="listing-grid">
     <div class="shuffle-loader" role="status" aria-label="Loading listings">
-      <span class="shuffle-loader-orbit" aria-hidden="true"><span></span><span></span><span></span><img src="/favicon.png" alt=""></span>
+      <span class="shuffle-loader-orbit" aria-hidden="true"><span></span><span></span><span></span><img src="/favicon.png" width="54" height="54" alt=""></span>
       <span class="shuffle-loader-label">Shuffle</span>
     </div>
   </div>
