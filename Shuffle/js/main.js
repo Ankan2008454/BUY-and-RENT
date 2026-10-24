@@ -1,7 +1,7 @@
 async function loadListing() {
     const loadingStartedAt = Date.now();
     const keepLoaderVisible = async () => {
-        const remaining = 700 - (Date.now() - loadingStartedAt);
+        const remaining = 1100 - (Date.now() - loadingStartedAt);
         if (remaining > 0) await new Promise((resolve) => window.setTimeout(resolve, remaining));
     };
     const listingGrid = document.querySelector("#listing-grid");
@@ -10,7 +10,7 @@ async function loadListing() {
         loader.className = "shuffle-loader";
         loader.setAttribute("role", "status");
         loader.setAttribute("aria-label", "Loading listings");
-        loader.innerHTML = '<span class="shuffle-loader-orbit" aria-hidden="true"><i></i><i></i><i></i><img src="/favicon.png" alt=""></span><span class="shuffle-loader-label">Shuffle</span>';
+        loader.innerHTML = '<span class="shuffle-loader-orbit" aria-hidden="true"><span></span><span></span><span></span><img src="/favicon.png" alt=""></span><span class="shuffle-loader-label">Shuffle</span>';
         listingGrid.replaceChildren(loader);
     }
     try {
