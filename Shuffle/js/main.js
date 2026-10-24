@@ -1,4 +1,9 @@
 async function loadListing() {
+    const loadingStartedAt = Date.now();
+    const keepLoaderVisible = async () => {
+        const remaining = 700 - (Date.now() - loadingStartedAt);
+        if (remaining > 0) await new Promise((resolve) => window.setTimeout(resolve, remaining));
+    };
     const listingGrid = document.querySelector("#listing-grid");
     if (listingGrid) {
         const loader = document.createElement("div");
@@ -16,8 +21,8 @@ async function loadListing() {
         }
 
         const listings = await response.json();
+        await keepLoaderVisible();
 
-        const listingGrid = document.querySelector("#listing-grid");
         const categoryLinks = document.querySelectorAll(".category-list a");
         if (!listingGrid) return;
         const query = new URLSearchParams(window.location.search).get("q")?.trim() || "";
@@ -121,6 +126,7 @@ async function loadListing() {
 
     } catch (error) {
         console.error("Error loading listings:", error);
+        await keepLoaderVisible();
         const listingGrid = document.querySelector("#listing-grid");
         if (listingGrid) {
             listingGrid.replaceChildren();
