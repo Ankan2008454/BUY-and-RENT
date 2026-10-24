@@ -269,6 +269,9 @@ body {
 .settings-primary:disabled { opacity: .6; cursor: wait; }
 .account-settings-message { min-height: 16px; margin: 0; color: var(--primary-dk); font-size: 12px; }
 .account-settings-message.is-error { color: #a13f34; }
+.password-rules { margin: 6px 0 10px; color: #5b655f; font-size: 12px; line-height: 1.5; }
+.password-rules.is-error { color: #a13f34; }
+.password-rules.is-valid { color: #28634d; }
 .account-settings-actions { padding: 4px 0 18px; border-bottom: 1px solid var(--line); }
 .account-settings-actions button { border-color: var(--line); background: #fff; color: var(--ink); }
 .account-settings-danger { margin-top: 18px; border: 1px solid #ead4ce; border-radius: 7px; padding: 15px; }

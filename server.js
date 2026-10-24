@@ -11,6 +11,7 @@ const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
 const bcrypt = require("bcrypt");
+const { passwordErrorMessage } = require("./utils/password-policy");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const express = require("express");
@@ -319,9 +320,8 @@ app.patch("/api/my/account/name", requireUser, async (req, res) => {
 
 app.patch("/api/my/account/password", requireUser, async (req, res) => {
     const { currentPassword, newPassword, confirmPassword } = req.body || {};
-    if (typeof newPassword !== "string" || newPassword.length < 8 || newPassword.length > 200) {
-        return res.status(400).json({ message: "Your new password must be at least 8 characters long." });
-    }
+    const passwordError = passwordErrorMessage(newPassword, "Your new password");
+    if (passwordError) return res.status(400).json({ message: passwordError });
     if (newPassword !== confirmPassword) return res.status(400).json({ message: "The new passwords do not match." });
     try {
         const user = await User.findById(req.user._id).select("password");

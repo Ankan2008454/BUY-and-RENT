@@ -36,7 +36,8 @@
         </div>
         <div class="field">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="new-password" minlength="8" required>
+          <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="new-password" minlength="7" maxlength="20" required aria-describedby="signup-password-rules">
+          <p class="password-rules" id="signup-password-rules" aria-live="polite">7–20 characters, uppercase and lowercase letters, a number, and one of $, #, @, !.</p>
         </div>
         <div class="signup-consents">
           <label><input type="checkbox" name="termsAccepted" required> I agree to the Terms &amp; Conditions and understand that my number may be shared with buyers regarding my listings.</label>
@@ -56,7 +57,8 @@
     </div>
   </footer>
 
-  <script src="js/signup.js?v=8" defer></script>
+  <script src="js/password-rules.js?v=1" defer></script>
+  <script src="js/signup.js?v=9" defer></script>
   <script src="/js/page-views.js?v=1" defer></script>
   <script src="/js/page-interaction-guard.js?v=1" defer></script>
 </body>

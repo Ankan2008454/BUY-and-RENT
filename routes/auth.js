@@ -1,5 +1,6 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
+const { passwordErrorMessage } = require("../utils/password-policy");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 const User = require("../models/User");
@@ -159,9 +160,8 @@ router.post("/reset-password", async (req, res) => {
     if (typeof token !== "string" || !/^[a-f\d]{64}$/i.test(token)) {
         return res.status(400).json({ message: "This password reset link is invalid or has expired." });
     }
-    if (typeof password !== "string" || password.length < 8 || password.length > 200) {
-        return res.status(400).json({ message: "Your new password must be between 8 and 200 characters." });
-    }
+    const passwordError = passwordErrorMessage(password, "Your new password");
+    if (passwordError) return res.status(400).json({ message: passwordError });
     if (password !== confirmPassword) {
         return res.status(400).json({ message: "The passwords do not match." });
     }
@@ -197,9 +197,8 @@ router.post("/signup", async (req, res) => {
         if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
             return res.status(400).json({ message: "Enter your name." });
         }
-        if (typeof password !== "string" || password.length < 8 || password.length > 200) {
-            return res.status(400).json({ message: "Password must be at least 8 characters." });
-        }
+        const passwordError = passwordErrorMessage(password);
+        if (passwordError) return res.status(400).json({ message: passwordError });
         if (termsAccepted !== true || phoneAccuracyAccepted !== true) {
             return res.status(400).json({ message: "Accept the terms and confirm your phone number is correct to create an account." });
         }

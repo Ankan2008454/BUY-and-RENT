@@ -1,8 +1,14 @@
 const signupForm = document.querySelector("#signup-form");
 
 if (signupForm) {
+    const passwordInput = signupForm.elements.password;
+    const passwordRules = document.querySelector("#signup-password-rules");
+    const updatePasswordRules = () => window.updatePasswordRuleMessage(passwordInput, passwordRules);
+    passwordInput.addEventListener("input", updatePasswordRules);
+    passwordInput.addEventListener("blur", updatePasswordRules);
     signupForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+        if (updatePasswordRules().length) { passwordInput.focus(); return; }
         const message = document.querySelector("#signup-message");
         const submitButton = signupForm.querySelector('button[type="submit"]');
         const data = new FormData(signupForm);

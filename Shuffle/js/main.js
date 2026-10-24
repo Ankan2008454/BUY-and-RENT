@@ -226,7 +226,8 @@ if (settingsButton) {
                     <label for="settings-current-password">Current password</label>
                     <input id="settings-current-password" name="currentPassword" type="password" autocomplete="current-password" required>
                     <label for="settings-new-password">New password</label>
-                    <input id="settings-new-password" name="newPassword" type="password" minlength="8" autocomplete="new-password" required>
+                    <input id="settings-new-password" name="newPassword" type="password" minlength="7" maxlength="20" autocomplete="new-password" aria-describedby="settings-password-rules" required>
+                    <p class="password-rules" id="settings-password-rules" aria-live="polite">7–20 characters, uppercase and lowercase letters, a number, and one of $, #, @, !.</p>
                     <label for="settings-confirm-password">Confirm new password</label>
                     <input id="settings-confirm-password" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
                     <button class="settings-primary" type="submit">Update password</button>
@@ -259,6 +260,10 @@ if (settingsButton) {
         popup.querySelector(".account-settings-close").addEventListener("click", closePopup);
         popup.addEventListener("click", (event) => { if (event.target === popup) closePopup(); });
         popup.querySelector("#settings-username").value = user.name || "";
+        const settingsNewPassword = popup.querySelector("#settings-new-password");
+        const settingsPasswordRules = popup.querySelector("#settings-password-rules");
+        settingsNewPassword.addEventListener("input", () => window.updatePasswordRuleMessage(settingsNewPassword, settingsPasswordRules));
+        settingsNewPassword.addEventListener("blur", () => window.updatePasswordRuleMessage(settingsNewPassword, settingsPasswordRules));
         popup.querySelector("#settings-username-form").addEventListener("submit", async (event) => {
             event.preventDefault();
             const form = event.currentTarget;
@@ -283,6 +288,8 @@ if (settingsButton) {
             const form = event.currentTarget;
             const button = form.querySelector("button[type=submit]");
             const message = popup.querySelector("#settings-password-message");
+            const passwordErrors = window.updatePasswordRuleMessage(settingsNewPassword, settingsPasswordRules);
+            if (passwordErrors.length) { settingsNewPassword.focus(); return; }
             button.disabled = true; message.textContent = "Updating password…"; message.classList.remove("is-error");
             try {
                 const response = await fetch("/api/my/account/password", { method: "PATCH", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });

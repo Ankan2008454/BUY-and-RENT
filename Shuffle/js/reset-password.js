@@ -1,5 +1,11 @@
 const form = document.querySelector("#reset-password-form");
 const resetToken = new URLSearchParams(window.location.hash.slice(1)).get("token");
+const passwordInput = form?.elements.password;
+const passwordRules = document.querySelector("#reset-password-rules");
+const updatePasswordRules = () => window.updatePasswordRuleMessage(passwordInput, passwordRules);
+
+passwordInput?.addEventListener("input", updatePasswordRules);
+passwordInput?.addEventListener("blur", updatePasswordRules);
 
 if (form && !resetToken) {
   document.querySelector("#reset-password-message").textContent = "This password reset link is invalid or has expired. Request a new link.";
@@ -8,6 +14,7 @@ if (form && !resetToken) {
 
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (updatePasswordRules().length) { passwordInput.focus(); return; }
   const button = form.querySelector('button[type="submit"]');
   const message = document.querySelector("#reset-password-message");
   const formData = new FormData(form);

@@ -85,6 +85,9 @@
 .field-row .field { flex: 1; }
 
 .auth-card .btn { width: 100%; margin-top: 6px; }
+.password-rules { margin: 6px 0 0; color: #5b655f; font-size: 12px; line-height: 1.5; }
+.password-rules.is-error { color: #a13f34; }
+.password-rules.is-valid { color: #28634d; }
 
 .auth-switch {
   text-align: center;
