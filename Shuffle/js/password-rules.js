@@ -11,11 +11,22 @@ window.getPasswordRuleErrors = (password) => {
   return errors;
 };
 
-window.updatePasswordRuleMessage = (input, message) => {
+window.updatePasswordRuleMessage = (input, message, showErrors = false) => {
   const errors = window.getPasswordRuleErrors(input.value);
-  message.textContent = errors.length ? `Password requirements not met: ${errors.join(" ")}` : "Password meets all requirements.";
-  message.classList.toggle("is-error", errors.length > 0);
-  message.classList.toggle("is-valid", errors.length === 0);
-  input.setCustomValidity(errors.length ? errors.join(" ") : "");
+  const rules = [
+    { text: "Use 7 to 20 characters.", test: (value) => value.length >= 7 && value.length <= 20 },
+    { text: "Include at least one uppercase letter (A–Z).", test: (value) => /[A-Z]/.test(value) },
+    { text: "Include at least one lowercase letter (a–z).", test: (value) => /[a-z]/.test(value) },
+    { text: "Include at least one number (0–9).", test: (value) => /[0-9]/.test(value) },
+    { text: "Include at least one special character: $, #, @, or !.", test: (value) => /[$#@!]/.test(value) }
+  ];
+  message.replaceChildren(...rules.map((rule) => {
+    const item = document.createElement("li");
+    item.textContent = rule.text;
+    item.classList.toggle("is-error", showErrors && !rule.test(input.value));
+    item.classList.toggle("is-valid", rule.test(input.value));
+    return item;
+  }));
+  message.setAttribute("aria-label", errors.length ? `Password has ${errors.length} unmet requirement${errors.length === 1 ? "" : "s"}.` : "Password meets all requirements.");
   return errors;
 };

@@ -2,7 +2,7 @@ const form = document.querySelector("#reset-password-form");
 const resetToken = new URLSearchParams(window.location.hash.slice(1)).get("token");
 const passwordInput = form?.elements.password;
 const passwordRules = document.querySelector("#reset-password-rules");
-const updatePasswordRules = () => window.updatePasswordRuleMessage(passwordInput, passwordRules);
+const updatePasswordRules = () => window.updatePasswordRuleMessage(passwordInput, passwordRules, true);
 
 passwordInput?.addEventListener("input", updatePasswordRules);
 passwordInput?.addEventListener("blur", updatePasswordRules);

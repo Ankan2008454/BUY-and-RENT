@@ -85,9 +85,10 @@
 .field-row .field { flex: 1; }
 
 .auth-card .btn { width: 100%; margin-top: 6px; }
-.password-rules { margin: 6px 0 0; color: #5b655f; font-size: 12px; line-height: 1.5; }
-.password-rules.is-error { color: #a13f34; }
-.password-rules.is-valid { color: #28634d; }
+.password-rules-label { margin: 7px 0 2px; color: #5b655f; font-size: 12px; line-height: 1.4; }
+.password-rules { display: grid; gap: 2px; margin: 0 0 4px; padding-left: 20px; color: #5b655f; font-size: 12px; line-height: 1.45; }
+.password-rules li.is-error { color: #a13f34; }
+.password-rules li.is-valid { color: #28634d; }
 
 .auth-switch {
   text-align: center;

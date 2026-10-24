@@ -3,7 +3,7 @@ const signupForm = document.querySelector("#signup-form");
 if (signupForm) {
     const passwordInput = signupForm.elements.password;
     const passwordRules = document.querySelector("#signup-password-rules");
-    const updatePasswordRules = () => window.updatePasswordRuleMessage(passwordInput, passwordRules);
+    const updatePasswordRules = () => window.updatePasswordRuleMessage(passwordInput, passwordRules, true);
     passwordInput.addEventListener("input", updatePasswordRules);
     passwordInput.addEventListener("blur", updatePasswordRules);
     signupForm.addEventListener("submit", async (event) => {

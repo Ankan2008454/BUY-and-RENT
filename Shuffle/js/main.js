@@ -221,13 +221,16 @@ if (settingsButton) {
                     <button class="settings-primary" type="submit">Save username</button>
                     <p class="account-settings-message" id="settings-username-message" role="status" aria-live="polite"></p>
                 </form>
-                <form id="settings-password-form">
+                <form id="settings-password-form" novalidate>
                     <h3>Change password</h3>
                     <label for="settings-current-password">Current password</label>
                     <input id="settings-current-password" name="currentPassword" type="password" autocomplete="current-password" required>
                     <label for="settings-new-password">New password</label>
-                    <input id="settings-new-password" name="newPassword" type="password" minlength="7" maxlength="20" autocomplete="new-password" aria-describedby="settings-password-rules" required>
-                    <p class="password-rules" id="settings-password-rules" aria-live="polite">7–20 characters, uppercase and lowercase letters, a number, and one of $, #, @, !.</p>
+                    <input id="settings-new-password" name="newPassword" type="password" autocomplete="new-password" aria-describedby="settings-password-rules-label settings-password-rules" required>
+                    <p class="password-rules-label" id="settings-password-rules-label">Your password must meet these requirements:</p>
+                    <ul class="password-rules" id="settings-password-rules" aria-live="polite">
+                        <li>Use 7 to 20 characters.</li><li>Include at least one uppercase letter (A–Z).</li><li>Include at least one lowercase letter (a–z).</li><li>Include at least one number (0–9).</li><li>Include at least one special character: $, #, @, or !.</li>
+                    </ul>
                     <label for="settings-confirm-password">Confirm new password</label>
                     <input id="settings-confirm-password" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
                     <button class="settings-primary" type="submit">Update password</button>
@@ -262,8 +265,8 @@ if (settingsButton) {
         popup.querySelector("#settings-username").value = user.name || "";
         const settingsNewPassword = popup.querySelector("#settings-new-password");
         const settingsPasswordRules = popup.querySelector("#settings-password-rules");
-        settingsNewPassword.addEventListener("input", () => window.updatePasswordRuleMessage(settingsNewPassword, settingsPasswordRules));
-        settingsNewPassword.addEventListener("blur", () => window.updatePasswordRuleMessage(settingsNewPassword, settingsPasswordRules));
+        settingsNewPassword.addEventListener("input", () => window.updatePasswordRuleMessage(settingsNewPassword, settingsPasswordRules, true));
+        settingsNewPassword.addEventListener("blur", () => window.updatePasswordRuleMessage(settingsNewPassword, settingsPasswordRules, true));
         popup.querySelector("#settings-username-form").addEventListener("submit", async (event) => {
             event.preventDefault();
             const form = event.currentTarget;
@@ -288,7 +291,7 @@ if (settingsButton) {
             const form = event.currentTarget;
             const button = form.querySelector("button[type=submit]");
             const message = popup.querySelector("#settings-password-message");
-            const passwordErrors = window.updatePasswordRuleMessage(settingsNewPassword, settingsPasswordRules);
+            const passwordErrors = window.updatePasswordRuleMessage(settingsNewPassword, settingsPasswordRules, true);
             if (passwordErrors.length) { settingsNewPassword.focus(); return; }
             button.disabled = true; message.textContent = "Updating password…"; message.classList.remove("is-error");
             try {

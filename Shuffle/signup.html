@@ -21,7 +21,7 @@
       <h1>Create your account</h1>
       <p class="sub">Start buying, selling and renting in minutes.</p>
 
-      <form id="signup-form">
+      <form id="signup-form" novalidate>
         <div class="field">
           <label for="name">Full name</label>
           <input type="text" id="name" name="name" placeholder="Your name" required>
@@ -36,8 +36,11 @@
         </div>
         <div class="field">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="new-password" minlength="7" maxlength="20" required aria-describedby="signup-password-rules">
-          <p class="password-rules" id="signup-password-rules" aria-live="polite">7–20 characters, uppercase and lowercase letters, a number, and one of $, #, @, !.</p>
+          <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="new-password" required aria-describedby="signup-password-rules-label signup-password-rules">
+          <p class="password-rules-label" id="signup-password-rules-label">Your password must meet these requirements:</p>
+          <ul class="password-rules" id="signup-password-rules" aria-live="polite">
+            <li>Use 7 to 20 characters.</li><li>Include at least one uppercase letter (A–Z).</li><li>Include at least one lowercase letter (a–z).</li><li>Include at least one number (0–9).</li><li>Include at least one special character: $, #, @, or !.</li>
+          </ul>
         </div>
         <div class="signup-consents">
           <label><input type="checkbox" name="termsAccepted" required> I agree to the Terms &amp; Conditions and understand that my number may be shared with buyers regarding my listings.</label>
