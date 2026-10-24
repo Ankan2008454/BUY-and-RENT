@@ -1,4 +1,6 @@
 async function loadListing() {
+    const loadingScreen = document.querySelector("#listings-loading");
+    loadingScreen?.classList.add("is-visible");
     try {
         const response = await fetch("/api/listings", { cache: "no-store" });
 
@@ -120,6 +122,8 @@ async function loadListing() {
             message.textContent = "Listings could not load right now. Please refresh and try again.";
             listingGrid.append(message);
         }
+    } finally {
+        loadingScreen?.classList.remove("is-visible");
     }
 }
 
