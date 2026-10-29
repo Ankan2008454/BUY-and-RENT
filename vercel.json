@@ -5,6 +5,20 @@
       "includeFiles": "{Shuffle/**,img/**}"
     }
   },
+  "headers": [
+    {
+      "source": "/my-listings.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, proxy-revalidate" }
+      ]
+    },
+    {
+      "source": "/js/my-listings.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, proxy-revalidate" }
+      ]
+    }
+  ],
   "redirects": [
     {
       "source": "/listing-detail.html",

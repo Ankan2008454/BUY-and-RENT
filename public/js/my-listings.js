@@ -4,6 +4,58 @@ const pageMessage = document.querySelector("#my-listings-message");
 const fallbackImage = "/assets/images/placeholder.svg";
 const selectedListingIds = new Set();
 let sellingListings = [];
+const editDialog = document.querySelector("#edit-listing-dialog");
+const editForm = document.querySelector("#edit-listing-form");
+const editMessage = document.querySelector("#edit-listing-message");
+
+function openEditListing(listing) {
+  editForm.reset();
+  editForm.elements.title.value = listing.title || "";
+  editForm.elements.description.value = listing.description || "";
+  editForm.elements.category.value = listing.category || "";
+  editForm.elements.listing_type.value = listing.listingType === "rent" ? "rent" : "sale";
+  editForm.elements.price.value = listing.price ?? "";
+  editForm.elements.location.value = listing.location || "";
+  editForm.dataset.listingId = listing._id;
+  editMessage.textContent = "";
+  editMessage.classList.remove("is-error");
+  editDialog.showModal();
+}
+
+document.querySelectorAll("[data-close-edit]").forEach((button) => button.addEventListener("click", () => editDialog.close()));
+editDialog.addEventListener("click", (event) => { if (event.target === editDialog) editDialog.close(); });
+editForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const submitButton = editForm.querySelector('button[type="submit"]');
+  const photos = Array.from(editForm.elements.photos.files || []);
+  const totalPhotoBytes = photos.reduce((total, file) => total + file.size, 0);
+  if (photos.length > 8 || totalPhotoBytes > 4 * 1024 * 1024) {
+    editMessage.textContent = photos.length > 8 ? "Choose no more than 8 photos." : "Keep replacement photos under 4 MB total.";
+    editMessage.classList.add("is-error");
+    return;
+  }
+
+  submitButton.disabled = true;
+  editMessage.textContent = "Saving your changes…";
+  editMessage.classList.remove("is-error");
+  try {
+    const response = await fetch(`/api/my/listings/${encodeURIComponent(editForm.dataset.listingId)}`, {
+      method: "PATCH",
+      body: new FormData(editForm)
+    });
+    const result = await response.json();
+    if (response.status === 401) return window.location.assign(`/login?next=${encodeURIComponent("/my-listings")}`);
+    if (!response.ok) throw new Error(result.message || "Could not update this listing.");
+    editDialog.close();
+    await loadMyListings();
+    setPageMessage(result.message || "Your listing was updated.");
+  } catch (error) {
+    editMessage.textContent = error.message || "Could not update this listing.";
+    editMessage.classList.add("is-error");
+  } finally {
+    submitButton.disabled = false;
+  }
+});
 
 function setPageMessage(text, isError = false) {
   pageMessage.textContent = text;
@@ -68,10 +120,11 @@ function renderSellingListings() {
     const age = listing.createdAt ? `${Math.max(0, Math.floor((Date.now() - new Date(listing.createdAt).getTime()) / 86400000))} days` : "—";
     appendTableCell(row, age);
     const editCell = document.createElement("td");
-    const detailsUrl = `/listing-detail.html?id=${encodeURIComponent(listing._id)}`;
-    const editLink = document.createElement("a"); editLink.className = "listing-edit-link"; editLink.href = detailsUrl;
-    editLink.title = "Open listing details"; editLink.setAttribute("aria-label", `Open ${listing.title || "listing"} details`);
+    const detailsUrl = `/listing?id=${encodeURIComponent(listing._id)}`;
+    const editLink = document.createElement("button"); editLink.type = "button"; editLink.className = "listing-edit-link";
+    editLink.title = "Edit listing"; editLink.setAttribute("aria-label", `Edit ${listing.title || "listing"}`);
     editLink.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13.8 3.2 3 3L7 16H4v-3zM12 5l3 3"/></svg>';
+    editLink.addEventListener("click", () => openEditListing(listing));
     editCell.append(editLink); row.append(editCell);
     const actionCell = document.createElement("td");
     const view = document.createElement("a"); view.className = "listing-view-link"; view.href = detailsUrl; view.textContent = "View";
@@ -84,7 +137,7 @@ function renderSellingListings() {
         try {
           const response = await fetch(`/api/my/listings/${encodeURIComponent(listing._id)}/sold`, { method: "PATCH" });
           const result = await response.json();
-          if (response.status === 401) return window.location.assign(`/login.html?next=${encodeURIComponent("/my-listings.html")}`);
+          if (response.status === 401) return window.location.assign(`/login?next=${encodeURIComponent("/my-listings")}`);
           if (!response.ok) throw new Error(result.message || "Could not update this listing.");
           await loadMyListings(); setPageMessage(result.message);
         } catch (error) { setPageMessage(error.message || "Could not update this listing.", true); soldButton.disabled = false; }
@@ -144,7 +197,7 @@ async function markSelectedSold() {
     for (const listing of active) {
       const response = await fetch(`/api/my/listings/${encodeURIComponent(listing._id)}/sold`, { method: "PATCH" });
       const result = await response.json();
-      if (response.status === 401) return window.location.assign(`/login.html?next=${encodeURIComponent("/my-listings.html")}`);
+      if (response.status === 401) return window.location.assign(`/login?next=${encodeURIComponent("/my-listings")}`);
       if (!response.ok) throw new Error(result.message || "Could not update selected listings.");
     }
     selectedListingIds.clear(); await loadMyListings(); setPageMessage(`${active.length} listing${active.length === 1 ? "" : "s"} marked as sold.`);
@@ -177,7 +230,7 @@ function makeCard(listing, { owned }) {
 
   const title = document.createElement("a");
   title.className = "my-item-title";
-  title.href = `/listing-detail.html?id=${encodeURIComponent(listing._id)}`;
+  title.href = `/listing?id=${encodeURIComponent(listing._id)}`;
   title.textContent = listing.title || "Untitled listing";
 
   const price = document.createElement("p");
@@ -217,7 +270,7 @@ function makeCard(listing, { owned }) {
         const response = await fetch(`/api/my/listings/${encodeURIComponent(listing._id)}/sold`, { method: "PATCH" });
         const result = await response.json();
         if (response.status === 401) {
-          window.location.assign(`/login.html?next=${encodeURIComponent("/my-listings.html")}`);
+          window.location.assign(`/login?next=${encodeURIComponent("/my-listings")}`);
           return;
         }
         if (!response.ok) throw new Error(result.message || "Could not update this listing.");
@@ -241,7 +294,7 @@ async function loadMyListings() {
   try {
     const response = await fetch("/api/my/listings", { cache: "no-store" });
     if (response.status === 401) {
-      window.location.assign(`/login.html?next=${encodeURIComponent("/my-listings.html")}`);
+      window.location.assign(`/login?next=${encodeURIComponent("/my-listings")}`);
       return;
     }
     if (response.status === 403) {
@@ -265,6 +318,15 @@ async function loadMyListings() {
       : []));
     if (!bought.length) addEmptyMessage(boughtItems, "Items you buy on Shuffle will show up here.");
     setPageMessage("");
+    const currentUrl = new URL(window.location.href);
+    const requestedEditId = currentUrl.searchParams.get("edit");
+    if (requestedEditId) {
+      currentUrl.searchParams.delete("edit");
+      window.history.replaceState({}, "", currentUrl);
+      const listingToEdit = sellingListings.find((listing) => String(listing._id) === requestedEditId);
+      if (listingToEdit) openEditListing(listingToEdit);
+      else setPageMessage("That listing isn’t in your selling list.", true);
+    }
   } catch (error) {
     setPageMessage(error.message || "Could not load your listings. Please refresh and try again.", true);
     const row = document.createElement("tr"); const cell = document.createElement("td");
