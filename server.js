@@ -661,8 +661,11 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
             totalOpens: row.totalOpens,
             uniqueVisitors: visitorsByPath.get(row.path) || 0
         }));
-        const listingStorageBytes = listingCollectionStats.totalSize
-            ?? (listingCollectionStats.storageSize || 0) + (listingCollectionStats.totalIndexSize || 0);
+        // `totalSize` reflects allocated storage, which can stay flat as MongoDB
+        // reuses free space. Use logical document size plus indexes for a metric
+        // that tracks the listing records themselves.
+        const listingStorageBytes = (listingCollectionStats.size || 0)
+            + (listingCollectionStats.totalIndexSize || 0);
 
         res.json({
             stats: { totalListings, totalUsers, needsReview },

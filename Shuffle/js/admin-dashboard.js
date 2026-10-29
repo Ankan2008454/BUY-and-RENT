@@ -313,7 +313,7 @@ const loadDashboard = async () => {
     const usedPercent = limitBytes > 0 ? Math.min(100, (usedBytes / limitBytes) * 100) : 0;
     if (listingStorageValue) listingStorageValue.textContent = formatBytes(usedBytes);
     if (listingStorageDetail) {
-      listingStorageDetail.textContent = `${Number(listingStorage.listings || 0).toLocaleString()} listings · ${usedPercent.toFixed(2)}% of ${formatBytes(limitBytes)} database limit`;
+      listingStorageDetail.textContent = `${Number(listingStorage.listings || 0).toLocaleString()} listings · ${usedPercent.toFixed(2)}% of ${formatBytes(limitBytes)} estimated database limit`;
     }
     if (listingStorageMeter) listingStorageMeter.style.width = `${usedPercent}%`;
     if (listingStorageMeterTrack) listingStorageMeterTrack.setAttribute("aria-valuenow", usedPercent.toFixed(2));
