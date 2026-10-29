@@ -467,7 +467,7 @@ app.post("/api/post", requireUser, upload.array("photos", 8), async (req, res) =
 app.get("/api/listings", async (_req, res) => {
     try {
         const listings = await Listing.find({ status: { $in: ["active", null] } })
-            .sort({ createdAt: -1, _id: -1 });
+            .sort({ createdAt: 1, _id: 1 });
         res.json(listings);
     } catch (error) {
         console.error("Failed to fetch listings:", error);
@@ -493,6 +493,80 @@ app.get("/api/my/listings", requireUser, async (req, res) => {
     } catch (error) {
         console.error("Failed to fetch user's listings:", error);
         res.status(500).json({ message: "Could not load your listings." });
+    }
+});
+
+app.patch("/api/my/listings/:id", requireUser, upload.array("photos", 8), async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid listing ID." });
+    }
+
+    const { title, description, category, location, listing_type: listingType } = req.body || {};
+    const price = Number(req.body?.price);
+    const files = req.files || [];
+    const discardLocalUploads = async () => {
+        if (!isVercel && files.length) await removeListingPhotos(files.map((file) => `/uploads/${file.filename}`));
+    };
+    const allowedCategories = ["Electronics", "Furniture", "Vehicles", "Mobiles", "Fashion", "Books", "Accessories"];
+    const allowedLocations = Array.from({ length: 14 }, (_, index) => `Hall ${index + 1}`);
+    if (typeof title !== "string" || !title.trim() || title.trim().length > 200) {
+        await discardLocalUploads();
+        return res.status(400).json({ message: "Enter a title of up to 200 characters." });
+    }
+    if (typeof description !== "string" || !description.trim() || description.trim().length > 5000) {
+        await discardLocalUploads();
+        return res.status(400).json({ message: "Enter a description of up to 5,000 characters." });
+    }
+    if (!allowedCategories.includes(category)) { await discardLocalUploads(); return res.status(400).json({ message: "Choose a valid category." }); }
+    if (!allowedLocations.includes(location)) { await discardLocalUploads(); return res.status(400).json({ message: "Choose a valid hall." }); }
+    if (!Number.isFinite(price) || price < 0) { await discardLocalUploads(); return res.status(400).json({ message: "Enter a valid price." }); }
+    if (!["sale", "rent"].includes(listingType)) { await discardLocalUploads(); return res.status(400).json({ message: "Choose sale or rent for this listing." }); }
+    if (files.reduce((total, file) => total + file.size, 0) > 4 * 1024 * 1024) {
+        await discardLocalUploads();
+        return res.status(413).json({ message: "Please keep replacement photos under 4 MB total." });
+    }
+
+    const uploadedPhotos = [];
+    try {
+        const listing = await Listing.findOne({ _id: req.params.id, seller: req.user._id });
+        if (!listing) {
+            await discardLocalUploads();
+            return res.status(404).json({ message: "Listing not found in your selling list." });
+        }
+
+        if (files.length) {
+            if (isVercel) {
+                const { put } = require("@vercel/blob");
+                for (const file of files) {
+                    const extension = path.extname(file.originalname).toLowerCase() || ".jpg";
+                    const blob = await put(`listings/${crypto.randomUUID()}${extension}`, file.buffer, {
+                        access: "public",
+                        contentType: file.mimetype
+                    });
+                    uploadedPhotos.push(blob.url);
+                }
+            } else {
+                uploadedPhotos.push(...files.map((file) => `/uploads/${file.filename}`));
+            }
+        }
+
+        const previousPhotos = listing.photos || [];
+        listing.title = title.trim();
+        listing.description = description.trim();
+        listing.category = category;
+        listing.location = location;
+        listing.listingType = listingType;
+        listing.price = price;
+        if (files.length) listing.photos = uploadedPhotos;
+        await listing.save();
+
+        if (files.length) await removeListingPhotos(previousPhotos);
+        return res.json({ message: "Your listing was updated.", listing });
+    } catch (error) {
+        console.error("Failed to edit listing:", error);
+        if (uploadedPhotos.length) await removeListingPhotos(uploadedPhotos);
+        else await discardLocalUploads();
+        return res.status(500).json({ message: "Could not update this listing. Please try again." });
     }
 });
 

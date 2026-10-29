@@ -6,7 +6,7 @@
   <link rel="icon" type="image/png" href="/favicon.png?v=4">
   <title>My Listings — Shuffle</title>
   <link rel="stylesheet" href="/css/style.css?v=21">
-  <link rel="stylesheet" href="/css/my-listings.css?v=2">
+  <link rel="stylesheet" href="/css/my-listings.css?v=3">
 </head>
 <body>
   <div class="my-listings-layout">
@@ -76,10 +76,31 @@
   </main>
   </div>
 
+  <dialog class="edit-listing-dialog" id="edit-listing-dialog" aria-labelledby="edit-listing-title">
+    <form id="edit-listing-form">
+      <div class="edit-listing-heading">
+        <div><p class="my-listings-eyebrow">YOUR LISTING</p><h2 id="edit-listing-title">Edit listing</h2></div>
+        <button class="edit-listing-close" type="button" data-close-edit aria-label="Close edit form">×</button>
+      </div>
+      <label>Title<input name="title" type="text" maxlength="200" required></label>
+      <label>Description<textarea name="description" rows="4" maxlength="5000" required></textarea></label>
+      <div class="edit-listing-fields">
+        <label>Category<select name="category" required><option value="">Choose category</option><option>Electronics</option><option>Furniture</option><option>Vehicles</option><option>Mobiles</option><option>Fashion</option><option>Books</option><option>Accessories</option></select></label>
+        <label>Listing type<select name="listing_type" required><option value="sale">For sale</option><option value="rent">For rent</option></select></label>
+        <label>Price (₹)<input name="price" type="number" min="0" step="any" required></label>
+        <label>Hall<select name="location" required><option value="">Choose hall</option><option>Hall 1</option><option>Hall 2</option><option>Hall 3</option><option>Hall 4</option><option>Hall 5</option><option>Hall 6</option><option>Hall 7</option><option>Hall 8</option><option>Hall 9</option><option>Hall 10</option><option>Hall 11</option><option>Hall 12</option><option>Hall 13</option><option>Hall 14</option></select></label>
+      </div>
+      <label>Replace photos <input name="photos" type="file" accept="image/*" multiple></label>
+      <p class="edit-listing-help">Leave photos empty to keep the current images. Choosing photos replaces them (up to 8 images, 4 MB total).</p>
+      <p class="edit-listing-message" id="edit-listing-message" role="status" aria-live="polite"></p>
+      <div class="edit-listing-actions"><button class="edit-listing-cancel" type="button" data-close-edit>Cancel</button><button class="btn btn-primary" type="submit">Save changes</button></div>
+    </form>
+  </dialog>
+
   <footer class="site-footer">
     <div class="footer-row"><div>© 2026 Shuffle</div></div>
   </footer>
-  <script src="/js/my-listings.js?v=2" defer></script>
+  <script src="/js/my-listings.js?v=3" defer></script>
   <script src="/js/page-views.js?v=1" defer></script>
   <script src="/js/page-interaction-guard.js?v=1" defer></script>
 </body>
