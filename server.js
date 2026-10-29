@@ -219,7 +219,7 @@ const cleanPageRoutes = {
 };
 for (const [route, file] of Object.entries(cleanPageRoutes)) {
     app.get(route, (_req, res) => {
-        if (route === "/listing") {
+        if (route === "/listing" || route === "/my-listings") {
             res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
             res.setHeader("Surrogate-Control", "no-store");
         }
@@ -402,6 +402,15 @@ app.delete("/api/admin/users/:id", requireAdmin, async (req, res) => {
     }
 });
 
+app.use((req, res, next) => {
+    if (["/js/listings.js", "/js/my-listings.js"].includes(req.path)) {
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+        res.setHeader("Surrogate-Control", "no-store");
+        res.setHeader("Pragma", "no-cache");
+        res.setHeader("Expires", "0");
+    }
+    next();
+});
 app.use(express.static(path.join(__dirname, "Shuffle")));
 app.use("/img", express.static(path.join(__dirname, "img")));
 app.use("/uploads", express.static(uploadDirectory));

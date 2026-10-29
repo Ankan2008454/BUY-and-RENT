@@ -147,7 +147,7 @@ async function loadListingDetails() {
         }
 
         // 2. Fetch the selected listing
-        const response = await fetch(`/api/listings/${listingId}`);
+        const response = await fetch(`/api/listings/${encodeURIComponent(listingId)}`, { cache: "no-store" });
 
         if (!response.ok) {
             throw new Error("Failed to fetch listing");
