@@ -318,6 +318,15 @@ async function loadMyListings() {
       : []));
     if (!bought.length) addEmptyMessage(boughtItems, "Items you buy on Shuffle will show up here.");
     setPageMessage("");
+    const currentUrl = new URL(window.location.href);
+    const requestedEditId = currentUrl.searchParams.get("edit");
+    if (requestedEditId) {
+      currentUrl.searchParams.delete("edit");
+      window.history.replaceState({}, "", currentUrl);
+      const listingToEdit = sellingListings.find((listing) => String(listing._id) === requestedEditId);
+      if (listingToEdit) openEditListing(listingToEdit);
+      else setPageMessage("That listing isn’t in your selling list.", true);
+    }
   } catch (error) {
     setPageMessage(error.message || "Could not load your listings. Please refresh and try again.", true);
     const row = document.createElement("tr"); const cell = document.createElement("td");

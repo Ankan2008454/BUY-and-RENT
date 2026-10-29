@@ -240,9 +240,9 @@ async function loadListingDetails() {
         const contactFeedback = document.querySelector("#contact-feedback");
         if (revealPhoneButton && callSellerLink && contactFeedback) {
             if (listing.isOwner) {
-                revealPhoneButton.textContent = "Your listing";
-                revealPhoneButton.disabled = true;
-                contactFeedback.textContent = "You can’t buy or contact yourself about your own listing.";
+                revealPhoneButton.textContent = "Edit listings";
+                revealPhoneButton.disabled = false;
+                contactFeedback.textContent = "Edit the details or photos for your listing.";
             } else if (listing.status === "sold") {
                 revealPhoneButton.textContent = "Sold";
                 revealPhoneButton.disabled = true;
@@ -266,6 +266,10 @@ async function loadListingDetails() {
             };
 
             revealPhoneButton.addEventListener("click", async () => {
+                if (listing.isOwner) {
+                    window.location.assign(`/my-listings?edit=${encodeURIComponent(listingId)}`);
+                    return;
+                }
                 if (!listing.isAuthenticated) {
                     redirectToSignIn();
                     return;
