@@ -333,6 +333,9 @@ async function loadMyListings() {
     cell.colSpan = 9; cell.className = "table-empty"; cell.textContent = "Your selling list could not be loaded.";
     row.append(cell); sellingItems.replaceChildren(row);
     addEmptyMessage(boughtItems, "Your purchase history could not be loaded.");
+  } finally {
+    const pageLoader = document.querySelector("[data-page-loader]");
+    if (pageLoader) pageLoader.hidden = true;
   }
 }
 

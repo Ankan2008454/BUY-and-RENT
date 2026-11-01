@@ -408,6 +408,9 @@ async function loadListingDetails() {
 
     } catch (error) {
         console.error("Error loading listing:", error);
+    } finally {
+        const pageLoader = document.querySelector("[data-page-loader]");
+        if (pageLoader) pageLoader.hidden = true;
     }
 }
 

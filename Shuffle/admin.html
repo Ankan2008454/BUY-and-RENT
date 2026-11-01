@@ -7,9 +7,14 @@
   <link rel="icon" type="image/png" href="/favicon.png?v=4">
   <title>Admin dashboard — Shuffle</title>
   <link rel="stylesheet" href="css/admin.css?v=3">
+  <link rel="stylesheet" href="css/loading.css?v=1">
 </head>
 
 <body class="admin-body">
+  <div class="shuffle-page-loader" data-page-loader role="status" aria-label="Loading dashboard">
+    <span class="shuffle-loader-orbit" aria-hidden="true"><span></span><span></span><span></span><img src="/favicon.png" width="54" height="54" alt=""></span>
+    <span class="shuffle-loader-label">Shuffle</span>
+  </div>
   <aside class="admin-sidebar">
     <a class="admin-brand" href="/" aria-label="Shuffle admin"><img src="/favicon.png" width="31" height="31" alt="" aria-hidden="true"><b>huffle</b><span>ADMIN</span></a>
     <nav class="admin-nav" aria-label="Admin navigation">
@@ -179,7 +184,7 @@
       </div>
     </section>
   </main>
-  <script src="js/admin-dashboard.js" defer></script>
+  <script src="js/admin-dashboard.js?v=1" defer></script>
   <script src="/js/page-interaction-guard.js?v=1" defer></script>
 </body>
 </html>

@@ -331,6 +331,9 @@ const loadDashboard = async () => {
     showEmpty(reportsBody, 7, "Could not load reports. Refresh to try again.");
     showEmpty(pageViewsBody, 3, "Could not load page views. Refresh to try again.");
     if (listingStorageDetail) listingStorageDetail.textContent = "Could not load listing storage. Refresh to try again.";
+  } finally {
+    const pageLoader = document.querySelector("[data-page-loader]");
+    if (pageLoader) pageLoader.hidden = true;
   }
 };
 

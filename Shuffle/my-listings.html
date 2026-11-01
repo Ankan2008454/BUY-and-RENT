@@ -7,8 +7,13 @@
   <title>My Listings — Shuffle</title>
   <link rel="stylesheet" href="/css/style.css?v=21">
   <link rel="stylesheet" href="/css/my-listings.css?v=3">
+  <link rel="stylesheet" href="/css/loading.css?v=1">
 </head>
 <body>
+  <div class="shuffle-page-loader" data-page-loader role="status" aria-label="Loading your listings">
+    <span class="shuffle-loader-orbit" aria-hidden="true"><span></span><span></span><span></span><img src="/favicon.png" width="54" height="54" alt=""></span>
+    <span class="shuffle-loader-label">Shuffle</span>
+  </div>
   <div class="my-listings-layout">
     <aside class="listings-sidebar">
       <a href="/" class="listings-brand" aria-label="Shuffle seller"><img class="wordmark-mark" src="/favicon.png" width="31" height="31" alt="" aria-hidden="true"><b>huffle</b><span>SELLER</span></a>
@@ -100,7 +105,7 @@
   <footer class="site-footer">
     <div class="footer-row"><div>© 2026 Shuffle</div></div>
   </footer>
-  <script src="/js/my-listings.js?v=6" defer></script>
+  <script src="/js/my-listings.js?v=7" defer></script>
   <script src="/js/page-views.js?v=1" defer></script>
   <script src="/js/page-interaction-guard.js?v=1" defer></script>
 </body>
