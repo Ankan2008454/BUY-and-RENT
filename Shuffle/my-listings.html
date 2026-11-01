@@ -6,7 +6,7 @@
   <link rel="icon" type="image/png" href="/favicon.png?v=4">
   <title>My Listings — Shuffle</title>
   <link rel="stylesheet" href="/css/style.css?v=21">
-  <link rel="stylesheet" href="/css/my-listings.css?v=4">
+  <link rel="stylesheet" href="/css/my-listings.css?v=5">
   <link rel="stylesheet" href="/css/loading.css?v=2">
 </head>
 <body>
@@ -41,29 +41,31 @@
         </div>
         <a class="btn btn-primary" href="/post-ad">+ Post an ad</a>
       </div>
-      <div class="listing-toolbar">
-        <form class="listing-search" id="listing-search" role="search">
-          <label class="sr-only" for="listing-query">Search by product, name, SKU or barcode</label>
-          <input id="listing-query" type="search" placeholder="Search by product, name, SKU or barcode" autocomplete="off">
-          <button type="submit">Search</button>
-        </form>
-        <button class="listing-filter-button" type="button" id="toggle-filters" aria-expanded="false">Show filters <span aria-hidden="true">⌄</span></button>
-        <label class="rejected-filter"><input type="checkbox" id="show-rejected"> Show previously rejected</label>
-        <div class="listing-filters" id="listing-filters" hidden>
-          <label>Category <select id="category-filter"><option value="">All categories</option></select></label>
-          <label>Status <select id="status-filter"><option value="">All statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="sold">Sold</option><option value="rejected">Rejected</option></select></label>
-        </div>
-      </div>
       <div class="selling-empty-state" id="selling-empty-state" role="status" aria-live="polite" hidden>
         <p id="selling-empty-message"></p>
-        <a class="btn btn-primary" href="/post-ad">+ Post your first ad</a>
+        <a class="btn btn-primary" id="selling-empty-cta" href="/post-ad">+ Post your first ad</a>
       </div>
-      <div class="listings-table-card">
-        <div class="listings-table-scroll">
-          <table class="listings-table">
-            <thead><tr><th><input type="checkbox" aria-label="Select all listings" id="select-all-listings"></th><th>Product</th><th>Category</th><th>Seller</th><th>Variants</th><th>Stock status</th><th>Listing age</th><th>Edit</th><th>Action</th></tr></thead>
-            <tbody id="selling-items"><tr><td colspan="9" class="table-empty">Loading your listings…</td></tr></tbody>
-          </table>
+      <div class="selling-listings-content" id="selling-listings-content">
+        <div class="listing-toolbar">
+          <form class="listing-search" id="listing-search" role="search">
+            <label class="sr-only" for="listing-query">Search by product, name, SKU or barcode</label>
+            <input id="listing-query" type="search" placeholder="Search by product, name, SKU or barcode" autocomplete="off">
+            <button type="submit">Search</button>
+          </form>
+          <button class="listing-filter-button" type="button" id="toggle-filters" aria-expanded="false">Show filters <span aria-hidden="true">⌄</span></button>
+          <label class="rejected-filter"><input type="checkbox" id="show-rejected"> Show previously rejected</label>
+          <div class="listing-filters" id="listing-filters" hidden>
+            <label>Category <select id="category-filter"><option value="">All categories</option></select></label>
+            <label>Status <select id="status-filter"><option value="">All statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="sold">Sold</option><option value="rejected">Rejected</option></select></label>
+          </div>
+        </div>
+        <div class="listings-table-card">
+          <div class="listings-table-scroll">
+            <table class="listings-table">
+              <thead><tr><th><input type="checkbox" aria-label="Select all listings" id="select-all-listings"></th><th>Product</th><th>Category</th><th>Seller</th><th>Variants</th><th>Stock status</th><th>Listing age</th><th>Edit</th><th>Action</th></tr></thead>
+              <tbody id="selling-items"><tr><td colspan="9" class="table-empty">Loading your listings…</td></tr></tbody>
+            </table>
+          </div>
         </div>
       </div>
       <div class="bulk-listing-bar" id="bulk-actions" aria-live="polite" hidden>

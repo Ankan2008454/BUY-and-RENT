@@ -3,6 +3,8 @@ const boughtItems = document.querySelector("#bought-items");
 const pageMessage = document.querySelector("#my-listings-message");
 const sellingEmptyState = document.querySelector("#selling-empty-state");
 const sellingEmptyMessage = document.querySelector("#selling-empty-message");
+const sellingEmptyCta = document.querySelector("#selling-empty-cta");
+const sellingListingsContent = document.querySelector("#selling-listings-content");
 const fallbackImage = "/assets/images/placeholder.svg";
 const selectedListingIds = new Set();
 let sellingListings = [];
@@ -87,17 +89,19 @@ function renderSellingListings() {
 
   const selectAll = document.querySelector("#select-all-listings");
   selectAll.checked = visibleListings.length > 0 && visibleListings.every((listing) => selectedListingIds.has(String(listing._id)));
+  const hasListings = sellingListings.length > 0;
+  sellingEmptyState.hidden = visibleListings.length > 0;
+  sellingEmptyMessage.textContent = hasListings
+    ? "No listings match these filters. Try changing your search or filters."
+    : "You haven’t posted any listings yet. Your ads will appear here.";
+  sellingEmptyCta.hidden = hasListings;
+  sellingListingsContent.hidden = !hasListings;
   if (!visibleListings.length) {
-    sellingEmptyState.hidden = false;
-    sellingEmptyMessage.textContent = sellingListings.length
-      ? "No listings match these filters. Try changing your search or filters."
-      : "You haven’t posted any listings yet. Your ads will appear here.";
     const row = document.createElement("tr");
     const cell = document.createElement("td"); cell.colSpan = 9; cell.className = "table-empty";
     cell.textContent = sellingListings.length ? "No listings match these filters." : "No listings yet.";
     row.append(cell); sellingItems.replaceChildren(row); updateBulkActions(); return;
   }
-  sellingEmptyState.hidden = true;
 
   const rows = visibleListings.map((listing) => {
     const row = document.createElement("tr");
