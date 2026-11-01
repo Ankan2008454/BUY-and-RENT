@@ -10,7 +10,7 @@
   color: #28634d;
 }
 .shuffle-page-loader[hidden] { display: none; }
-.shuffle-page-loader.listing-content-loader { position: relative; inset: auto; z-index: auto; min-height: clamp(220px, 34vh, 320px); padding: 12px 0; background: transparent; }
+.shuffle-page-loader.listing-content-loader { position: absolute; inset: 0; z-index: 5; min-height: 0; padding: 12px; background: rgba(255, 255, 255, .94); }
 .shuffle-page-loader .shuffle-loader-orbit { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
 .shuffle-page-loader .shuffle-loader-orbit > span { position: absolute; width: 66px; height: 66px; box-sizing: border-box; border: 2px solid rgba(0, 128, 55, .22); border-radius: 50%; animation: shuffle-page-ripple 1.2s ease-out infinite; }
 .shuffle-page-loader .shuffle-loader-orbit > span:nth-child(2) { animation-delay: .4s; }

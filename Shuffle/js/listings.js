@@ -156,8 +156,6 @@ async function loadListingDetails() {
         }
 
         const listing = await response.json();
-        // The core listing response has arrived. Remove the loader before
-        // rendering details or fetching the optional similar listings.
         removePageLoader();
 
         const postedTime = document.querySelector("#listing-posted-time");
