@@ -1,6 +1,8 @@
 const sellingItems = document.querySelector("#selling-items");
 const boughtItems = document.querySelector("#bought-items");
 const pageMessage = document.querySelector("#my-listings-message");
+const sellingEmptyState = document.querySelector("#selling-empty-state");
+const sellingEmptyMessage = document.querySelector("#selling-empty-message");
 const fallbackImage = "/assets/images/placeholder.svg";
 const selectedListingIds = new Set();
 let sellingListings = [];
@@ -86,11 +88,16 @@ function renderSellingListings() {
   const selectAll = document.querySelector("#select-all-listings");
   selectAll.checked = visibleListings.length > 0 && visibleListings.every((listing) => selectedListingIds.has(String(listing._id)));
   if (!visibleListings.length) {
+    sellingEmptyState.hidden = false;
+    sellingEmptyMessage.textContent = sellingListings.length
+      ? "No listings match these filters. Try changing your search or filters."
+      : "You haven’t posted any listings yet. Your ads will appear here.";
     const row = document.createElement("tr");
     const cell = document.createElement("td"); cell.colSpan = 9; cell.className = "table-empty";
-    cell.textContent = sellingListings.length ? "No listings match these filters." : "You haven’t posted anything yet.";
+    cell.textContent = sellingListings.length ? "No listings match these filters." : "No listings yet.";
     row.append(cell); sellingItems.replaceChildren(row); updateBulkActions(); return;
   }
+  sellingEmptyState.hidden = true;
 
   const rows = visibleListings.map((listing) => {
     const row = document.createElement("tr");
@@ -160,6 +167,7 @@ function updateBulkActions() {
   document.querySelector("#selected-count").textContent = `${count} selected`;
   document.querySelectorAll("[data-bulk-action]").forEach((button) => { button.disabled = count === 0; });
   document.querySelector("#bulk-actions").classList.toggle("has-selection", count > 0);
+  document.querySelector("#bulk-actions").hidden = count === 0;
 }
 
 document.querySelector("#listing-search").addEventListener("submit", (event) => { event.preventDefault(); renderSellingListings(); });

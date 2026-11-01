@@ -6,8 +6,8 @@
   <link rel="icon" type="image/png" href="/favicon.png?v=4">
   <title>My Listings — Shuffle</title>
   <link rel="stylesheet" href="/css/style.css?v=21">
-  <link rel="stylesheet" href="/css/my-listings.css?v=3">
-  <link rel="stylesheet" href="/css/loading.css?v=1">
+  <link rel="stylesheet" href="/css/my-listings.css?v=4">
+  <link rel="stylesheet" href="/css/loading.css?v=2">
 </head>
 <body>
   <div class="shuffle-page-loader" data-page-loader role="status" aria-label="Loading your listings">
@@ -54,6 +54,10 @@
           <label>Status <select id="status-filter"><option value="">All statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="sold">Sold</option><option value="rejected">Rejected</option></select></label>
         </div>
       </div>
+      <div class="selling-empty-state" id="selling-empty-state" role="status" aria-live="polite" hidden>
+        <p id="selling-empty-message"></p>
+        <a class="btn btn-primary" href="/post-ad">+ Post your first ad</a>
+      </div>
       <div class="listings-table-card">
         <div class="listings-table-scroll">
           <table class="listings-table">
@@ -62,7 +66,7 @@
           </table>
         </div>
       </div>
-      <div class="bulk-listing-bar" id="bulk-actions" aria-live="polite">
+      <div class="bulk-listing-bar" id="bulk-actions" aria-live="polite" hidden>
         <span id="selected-count">0 selected</span>
         <div><button type="button" data-bulk-action="clear" class="clear-selection" disabled>Clear selection</button><button type="button" data-bulk-action="sold" class="mark-selected-sold" disabled>Mark Selection as Sold</button></div>
       </div>
