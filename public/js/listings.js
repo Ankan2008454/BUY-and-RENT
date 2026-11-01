@@ -136,6 +136,8 @@ if (form && photoInput && imageDrop) {
 }
 
 async function loadListingDetails() {
+    const pageLoader = document.querySelector("[data-page-loader]");
+    const removePageLoader = () => pageLoader?.remove();
     try {
         // 1. Get the listing ID from the URL
         const params = new URLSearchParams(window.location.search);
@@ -154,6 +156,7 @@ async function loadListingDetails() {
         }
 
         const listing = await response.json();
+        removePageLoader();
 
         const postedTime = document.querySelector("#listing-posted-time");
         if (postedTime) postedTime.textContent = formatListingPostedTime(listing.createdAt);
@@ -337,6 +340,7 @@ async function loadListingDetails() {
                 this.src = "/assets/images/placeholder.svg";
             };
         }
+
         const allResponse = await fetch("/api/listings");
         if (!allResponse.ok) {
             throw new Error("Failed to fetch similar listings");
@@ -408,6 +412,8 @@ async function loadListingDetails() {
 
     } catch (error) {
         console.error("Error loading listing:", error);
+    } finally {
+        removePageLoader();
     }
 }
 
