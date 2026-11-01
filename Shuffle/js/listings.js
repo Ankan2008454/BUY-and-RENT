@@ -136,6 +136,8 @@ if (form && photoInput && imageDrop) {
 }
 
 async function loadListingDetails() {
+    const pageLoader = document.querySelector("[data-page-loader]");
+    const removePageLoader = () => pageLoader?.remove();
     try {
         // 1. Get the listing ID from the URL
         const params = new URLSearchParams(window.location.search);
@@ -154,6 +156,9 @@ async function loadListingDetails() {
         }
 
         const listing = await response.json();
+        // The core listing response has arrived. Remove the loader before
+        // rendering details or fetching the optional similar listings.
+        removePageLoader();
 
         const postedTime = document.querySelector("#listing-posted-time");
         if (postedTime) postedTime.textContent = formatListingPostedTime(listing.createdAt);
@@ -338,11 +343,6 @@ async function loadListingDetails() {
             };
         }
 
-        // The listing itself is ready now. Don't keep the full-page loader up
-        // while the optional similar-listings request is still in flight.
-        const pageLoader = document.querySelector("[data-page-loader]");
-        if (pageLoader) pageLoader.hidden = true;
-
         const allResponse = await fetch("/api/listings");
         if (!allResponse.ok) {
             throw new Error("Failed to fetch similar listings");
@@ -415,8 +415,7 @@ async function loadListingDetails() {
     } catch (error) {
         console.error("Error loading listing:", error);
     } finally {
-        const pageLoader = document.querySelector("[data-page-loader]");
-        if (pageLoader) pageLoader.hidden = true;
+        removePageLoader();
     }
 }
 

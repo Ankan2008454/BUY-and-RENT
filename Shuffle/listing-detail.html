@@ -11,11 +11,6 @@
 </head>
 <body>
 
-  <div class="shuffle-page-loader" data-page-loader role="status" aria-label="Loading listing">
-    <span class="shuffle-loader-orbit" aria-hidden="true"><span></span><span></span><span></span><img src="/favicon.png" width="54" height="54" alt=""></span>
-    <span class="shuffle-loader-label">Shuffle</span>
-  </div>
-
   <header class="site-header">
     <div class="header-row">
       <a href="/" class="wordmark" aria-label="Shuffle" style="display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:0;width:max-content;min-width:max-content;white-space:nowrap"><img class="wordmark-mark" src="/favicon.png" width="34" height="34" style="display:block;flex:0 0 34px;width:34px;height:34px;object-fit:contain" alt="" aria-hidden="true"><span style="display:block;white-space:nowrap">huffle</span></a>
@@ -28,6 +23,11 @@
       </div>
     </div>
   </header>
+
+  <div class="shuffle-page-loader listing-content-loader" data-page-loader role="status" aria-label="Loading listing">
+    <span class="shuffle-loader-orbit" aria-hidden="true"><span></span><span></span><span></span><img src="/favicon.png" width="54" height="54" alt=""></span>
+    <span class="shuffle-loader-label">Shuffle</span>
+  </div>
 
   <div class="detail-wrap">
 
@@ -106,7 +106,7 @@
       <div>© 2026 Shuffle</div>
     </div>
   </footer>
-  <script src="js/listings.js?v=15"></script>
+  <script src="js/listings.js?v=16"></script>
   <script src="/js/page-views.js?v=1" defer></script>
   <script src="/js/page-interaction-guard.js?v=1" defer></script>
 </body>
