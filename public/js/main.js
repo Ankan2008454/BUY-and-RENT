@@ -15,10 +15,23 @@ async function loadListing() {
         const normalizedQuery = query.toLocaleLowerCase();
         const heading = document.querySelector("[data-listings-heading]");
         const note = document.querySelector("[data-listings-note]");
+        const listingsPerPage = 12;
+        let currentPage = 1;
+        let currentCategory = "All";
+        let filteredListings = [];
+        let pagination = document.querySelector("#listing-pagination");
+        if (!pagination) {
+            pagination = document.createElement("nav");
+            pagination.id = "listing-pagination";
+            pagination.className = "listing-pagination";
+            pagination.setAttribute("aria-label", "Listing pages");
+            listingGrid.insertAdjacentElement("afterend", pagination);
+        }
         if (query && heading) heading.textContent = "Search results";
 
         function displayListings(category = "All") {
-            const filteredListings = listings.filter((listing) => {
+            currentCategory = category;
+            filteredListings = listings.filter((listing) => {
                 const matchesCategory = category === "All" ||
                     listing.category?.toLowerCase() === category.toLowerCase();
                 const searchText = [listing.title, listing.description, listing.category, listing.location]
@@ -29,6 +42,8 @@ async function loadListing() {
             });
 
             listingGrid.replaceChildren();
+            const pageCount = Math.ceil(filteredListings.length / listingsPerPage);
+            currentPage = Math.min(currentPage, Math.max(pageCount, 1));
             if (note) {
                 note.textContent = query
                     ? `${filteredListings.length} result${filteredListings.length === 1 ? "" : "s"} for “${query}”`
@@ -41,10 +56,12 @@ async function loadListing() {
                     ? `No listings found for “${query}”.`
                     : `No listings found in ${category}.`;
                 listingGrid.append(empty);
+                pagination.replaceChildren();
                 return;
             }
 
-            filteredListings.forEach((listing) => {
+            const start = (currentPage - 1) * listingsPerPage;
+            filteredListings.slice(start, start + listingsPerPage).forEach((listing) => {
                 const photo = Array.isArray(listing.photos) ? listing.photos[0] : listing.photos;
                 const imageSrc = typeof photo === "string" &&
                     (photo.startsWith("/uploads/") || /^https:\/\/.+\.blob\.vercel-storage\.com\//i.test(photo))
@@ -78,6 +95,33 @@ async function loadListing() {
                 card.append(image, price, title, meta);
                 listingGrid.appendChild(card);
             });
+
+            pagination.replaceChildren();
+            if (pageCount > 1) {
+                const previous = document.createElement("button");
+                previous.type = "button";
+                previous.textContent = "Previous";
+                previous.disabled = currentPage === 1;
+                previous.addEventListener("click", () => {
+                    currentPage -= 1;
+                    displayListings(currentCategory);
+                });
+
+                const status = document.createElement("span");
+                status.setAttribute("aria-live", "polite");
+                status.textContent = `Page ${currentPage} of ${pageCount}`;
+
+                const next = document.createElement("button");
+                next.type = "button";
+                next.textContent = "Next";
+                next.disabled = currentPage === pageCount;
+                next.addEventListener("click", () => {
+                    currentPage += 1;
+                    displayListings(currentCategory);
+                });
+
+                pagination.append(previous, status, next);
+            }
         }
 
         // Initially show everything
@@ -98,6 +142,7 @@ async function loadListing() {
                 link.classList.add("active");
 
                 // Show filtered listings
+                currentPage = 1;
                 displayListings(category);
             });
         });
