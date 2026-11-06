@@ -1,3 +1,15 @@
+const listingImageSource = (photo) => {
+    if (typeof photo !== "string" || !photo.trim()) return "/assets/images/placeholder.svg";
+    try {
+        const url = new URL(photo.trim(), window.location.origin);
+        return url.protocol === "https:" || url.origin === window.location.origin
+            ? url.href
+            : "/assets/images/placeholder.svg";
+    } catch (_error) {
+        return "/assets/images/placeholder.svg";
+    }
+};
+
 async function loadListing() {
     try {
         const response = await fetch("/api/listings", { cache: "no-store" });
@@ -63,10 +75,7 @@ async function loadListing() {
             const start = (currentPage - 1) * listingsPerPage;
             filteredListings.slice(start, start + listingsPerPage).forEach((listing) => {
                 const photo = Array.isArray(listing.photos) ? listing.photos[0] : listing.photos;
-                const imageSrc = typeof photo === "string" &&
-                    (photo.startsWith("/uploads/") || /^https:\/\/.+\.blob\.vercel-storage\.com\//i.test(photo))
-                    ? photo
-                    : "/assets/images/placeholder.svg";
+                const imageSrc = listingImageSource(photo);
                 const card = document.createElement("a");
                 card.href = `listing-detail.html?id=${encodeURIComponent(listing._id)}`;
                 card.className = "listing-card";
@@ -75,7 +84,7 @@ async function loadListing() {
                 image.src = imageSrc;
                 image.alt = listing.title || "Listing image";
                 image.className = "listing-img";
-                image.onerror = () => { image.src = "/assets/images/placeholder.svg"; };
+                image.onerror = () => { image.onerror = null; image.src = "/assets/images/placeholder.svg"; };
 
                 const price = document.createElement("p");
                 price.className = "listing-price";

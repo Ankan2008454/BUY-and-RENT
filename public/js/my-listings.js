@@ -46,9 +46,15 @@ editForm.addEventListener("submit", async (event) => {
     const result = await response.json();
     if (response.status === 401) return window.location.assign(`/login?next=${encodeURIComponent("/my-listings")}`);
     if (!response.ok) throw new Error(result.message || "Could not update this listing.");
+    const updatedListing = result.listing;
+    if (updatedListing) {
+      const index = sellingListings.findIndex((listing) => String(listing._id) === String(updatedListing._id));
+      if (index >= 0) sellingListings[index] = updatedListing;
+      renderSellingListings();
+    }
     editDialog.close();
-    await loadMyListings();
     setPageMessage(result.message || "Your listing was updated.");
+    void loadMyListings({ quiet: true });
   } catch (error) {
     editMessage.textContent = error.message || "Could not update this listing.";
     editMessage.classList.add("is-error");
@@ -289,8 +295,8 @@ function makeCard(listing, { owned }) {
   return card;
 }
 
-async function loadMyListings() {
-  setPageMessage("Loading your listings…");
+async function loadMyListings({ quiet = false } = {}) {
+  if (!quiet) setPageMessage("Loading your listings…");
   try {
     const response = await fetch("/api/my/listings", { cache: "no-store" });
     if (response.status === 401) {
@@ -317,7 +323,7 @@ async function loadMyListings() {
       ? bought.map((listing) => makeCard(listing, { owned: false }))
       : []));
     if (!bought.length) addEmptyMessage(boughtItems, "Items you buy on Shuffle will show up here.");
-    setPageMessage("");
+    if (!quiet) setPageMessage("");
     const currentUrl = new URL(window.location.href);
     const requestedEditId = currentUrl.searchParams.get("edit");
     if (requestedEditId) {

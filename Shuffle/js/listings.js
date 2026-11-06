@@ -1,6 +1,17 @@
 const form = document.querySelector("#post-ad-form");
 const photoInput = document.querySelector("#photos");
 const imageDrop = document.querySelector(".image-drop");
+const listingImageSource = (photo) => {
+    if (typeof photo !== "string" || !photo.trim()) return "/assets/images/placeholder.svg";
+    try {
+        const url = new URL(photo.trim(), window.location.origin);
+        return url.protocol === "https:" || url.origin === window.location.origin
+            ? url.href
+            : "/assets/images/placeholder.svg";
+    } catch (_error) {
+        return "/assets/images/placeholder.svg";
+    }
+};
 
 function showPurchaseConfirmDialog() {
     return new Promise((resolve) => {
@@ -330,10 +341,7 @@ async function loadListingDetails() {
                 ? listing.photos[0]
                 : listing.photos;
 
-            mainImage.src =
-                typeof photo === "string"
-                    ? photo
-                    : "/assets/images/placeholder.svg";
+            mainImage.src = listingImageSource(photo);
 
             mainImage.onerror = function () {
                 this.onerror = null;
@@ -362,11 +370,7 @@ async function loadListingDetails() {
                 ? item.photos[0]
                 : item.photos;
 
-            const imageSrc =
-                typeof photo === "string" &&
-                (photo.startsWith("/uploads/") || /^https:\/\/.+\.blob\.vercel-storage\.com\//i.test(photo))
-                    ? photo
-                    : "/assets/images/placeholder.svg";
+            const imageSrc = listingImageSource(photo);
 
             const card = document.createElement("a");
 

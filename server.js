@@ -49,7 +49,12 @@ const ensureDatabaseConnection = async () => {
     if (mongoose.connection.readyState === 1) return;
     if (!process.env.MONGO_URI) throw new Error("MONGO_URI is not configured");
     if (!databaseConnection) {
-        databaseConnection = mongoose.connect(process.env.MONGO_URI)
+        databaseConnection = mongoose.connect(process.env.MONGO_URI, {
+            serverSelectionTimeoutMS: 10000,
+            connectTimeoutMS: 10000,
+            socketTimeoutMS: 20000,
+            maxPoolSize: 10
+        })
             .then(() => console.log("MongoDB connected successfully"))
             .catch((error) => {
                 databaseConnection = null;
@@ -426,6 +431,9 @@ app.post("/api/post", requireUser, upload.array("photos", 8), async (req, res) =
     const uploadedBlobUrls = [];
     try {
         const files = req.files || [];
+        if (isVercel && files.length && !process.env.BLOB_READ_WRITE_TOKEN) {
+            return res.status(503).json({ message: "Photo uploads are not configured on the website yet. Please try again later." });
+        }
         if (isVercel && files.reduce((total, file) => total + file.size, 0) > 4 * 1024 * 1024) {
             return res.status(413).json({ message: "Please keep all selected photos under 4 MB total on Vercel." });
         }
@@ -465,7 +473,11 @@ app.post("/api/post", requireUser, upload.array("photos", 8), async (req, res) =
         });
     } catch (error) {
         console.error("Failed to save ad:", error);
-        if (uploadedBlobUrls.length) await removeListingPhotos(uploadedBlobUrls);
+        if (uploadedBlobUrls.length) {
+            removeListingPhotos(uploadedBlobUrls).catch((cleanupError) => {
+                console.error("Failed to clean up photos after a rejected listing:", cleanupError);
+            });
+        }
 
         res.status(500).json({
             message: "Failed to save ad"
@@ -513,6 +525,9 @@ app.patch("/api/my/listings/:id", requireUser, upload.array("photos", 8), async 
     const { title, description, category, location, listing_type: listingType } = req.body || {};
     const price = Number(req.body?.price);
     const files = req.files || [];
+    if (isVercel && files.length && !process.env.BLOB_READ_WRITE_TOKEN) {
+        return res.status(503).json({ message: "Photo uploads are not configured on the website yet. Please try again later." });
+    }
     const discardLocalUploads = async () => {
         if (!isVercel && files.length) await removeListingPhotos(files.map((file) => `/uploads/${file.filename}`));
     };
@@ -569,11 +584,20 @@ app.patch("/api/my/listings/:id", requireUser, upload.array("photos", 8), async 
         if (files.length) listing.photos = uploadedPhotos;
         await listing.save();
 
-        if (files.length) await removeListingPhotos(previousPhotos);
-        return res.json({ message: "Your listing was updated.", listing });
+        res.json({ message: "Your listing was updated.", listing });
+        if (files.length) {
+            removeListingPhotos(previousPhotos).catch((cleanupError) => {
+                console.error("Failed to clean up replaced listing photos:", cleanupError);
+            });
+        }
+        return;
     } catch (error) {
         console.error("Failed to edit listing:", error);
-        if (uploadedPhotos.length) await removeListingPhotos(uploadedPhotos);
+        if (uploadedPhotos.length) {
+            removeListingPhotos(uploadedPhotos).catch((cleanupError) => {
+                console.error("Failed to clean up photos after a failed listing edit:", cleanupError);
+            });
+        }
         else await discardLocalUploads();
         return res.status(500).json({ message: "Could not update this listing. Please try again." });
     }
@@ -622,7 +646,7 @@ app.patch("/api/my/listings/:id/sold", requireUser, async (req, res) => {
 
 app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
     try {
-        const [totalListings, totalUsers, needsReview, listings, users, contactClicks, reports, pageViews, pageVisitors, listingCollectionStats] = await Promise.all([
+        const [totalListings, totalUsers, needsReview, listings, users, contactClicks, reports, pageViews, pageVisitors, listingCollectionStats, listingDocumentStats] = await Promise.all([
             Listing.countDocuments(),
             User.countDocuments(),
             Listing.countDocuments({ status: "pending" }),
@@ -652,7 +676,10 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
             PageVisitor.aggregate([
                 { $group: { _id: "$path", uniqueVisitors: { $sum: 1 } } }
             ]),
-            mongoose.connection.db.command({ collStats: Listing.collection.collectionName, scale: 1 })
+            mongoose.connection.db.command({ collStats: Listing.collection.collectionName, scale: 1 }),
+            Listing.aggregate([
+                { $group: { _id: null, documentBytes: { $sum: { $bsonSize: "$$ROOT" } }, count: { $sum: 1 } } }
+            ])
         ]);
 
         const visitorsByPath = new Map(pageVisitors.map((row) => [row._id, row.uniqueVisitors]));
@@ -664,8 +691,9 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
         // `totalSize` reflects allocated storage, which can stay flat as MongoDB
         // reuses free space. Use logical document size plus indexes for a metric
         // that tracks the listing records themselves.
-        const listingStorageBytes = (listingCollectionStats.size || 0)
-            + (listingCollectionStats.totalIndexSize || 0);
+        const listingDocumentBytes = listingDocumentStats[0]?.documentBytes || 0;
+        const listingIndexBytes = listingCollectionStats.totalIndexSize || 0;
+        const listingStorageBytes = listingDocumentBytes + listingIndexBytes;
 
         res.json({
             stats: { totalListings, totalUsers, needsReview },
@@ -676,7 +704,9 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
             pageViews: pageViewStats,
             listingStorage: {
                 bytes: listingStorageBytes,
-                listings: listingCollectionStats.count || 0,
+                documentBytes: listingDocumentBytes,
+                indexBytes: listingIndexBytes,
+                listings: listingDocumentStats[0]?.count || 0,
                 databaseLimitBytes: 512 * 1024 * 1024
             }
         });
