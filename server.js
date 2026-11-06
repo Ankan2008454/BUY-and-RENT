@@ -659,12 +659,10 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
             Listing.countDocuments({ status: "pending" }),
             Listing.find()
                 .sort({ createdAt: -1, _id: -1 })
-                .limit(8)
                 .select("title category price location status createdAt")
                 .lean(),
             User.find()
                 .sort({ createdAt: -1, _id: -1 })
-                .limit(8)
                 .select("name email phone createdAt accountSuspendedAt")
                 .lean()
         ]);

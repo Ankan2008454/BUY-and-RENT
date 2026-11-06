@@ -9,6 +9,26 @@ const listingStorageDetail = document.querySelector("[data-listing-storage-detai
 const listingStorageMeter = document.querySelector("[data-listing-storage-meter]");
 const listingStorageMeterTrack = listingStorageMeter?.parentElement;
 const signoutButton = document.querySelector("[data-admin-signout]");
+const viewAllListingsLink = document.querySelector("[data-view-all-listings]");
+const viewAllUsersLink = document.querySelector("[data-view-all-users]");
+let dashboardListings = [];
+let dashboardUsers = [];
+let showingAllListings = false;
+let showingAllUsers = false;
+
+viewAllListingsLink?.addEventListener("click", (event) => {
+  event.preventDefault();
+  showingAllListings = !showingAllListings;
+  renderListings(showingAllListings ? dashboardListings : dashboardListings.slice(0, 8));
+  viewAllListingsLink.textContent = showingAllListings ? "Show recent listings" : "View all listings";
+});
+
+viewAllUsersLink?.addEventListener("click", (event) => {
+  event.preventDefault();
+  showingAllUsers = !showingAllUsers;
+  renderUsers(showingAllUsers ? dashboardUsers : dashboardUsers.slice(0, 8));
+  viewAllUsersLink.textContent = showingAllUsers ? "Show recent users" : "View all users";
+});
 
 signoutButton?.addEventListener("click", async () => {
   try {
@@ -324,8 +344,14 @@ const loadDashboard = async () => {
       if (listingStorageMeter) listingStorageMeter.style.width = "0%";
       if (listingStorageMeterTrack) listingStorageMeterTrack.setAttribute("aria-valuenow", "0");
     }
-    renderListings(data.listings || []);
-    renderUsers(data.users || []);
+    dashboardListings = data.listings || [];
+    dashboardUsers = data.users || [];
+    showingAllListings = false;
+    showingAllUsers = false;
+    if (viewAllListingsLink) viewAllListingsLink.textContent = "View all listings";
+    if (viewAllUsersLink) viewAllUsersLink.textContent = "View all users";
+    renderListings(dashboardListings.slice(0, 8));
+    renderUsers(dashboardUsers.slice(0, 8));
     renderContactClicks(data.contactClicks || []);
     renderReports(data.reports || []);
     renderPageViews(data.pageViews || []);
