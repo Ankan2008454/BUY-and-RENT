@@ -307,16 +307,23 @@ const loadDashboard = async () => {
     document.querySelector("[data-total-listings]").textContent = data.stats.totalListings;
     document.querySelector("[data-total-users]").textContent = data.stats.totalUsers;
     document.querySelector("[data-needs-review]").textContent = data.stats.needsReview;
-    const listingStorage = data.listingStorage || {};
-    const usedBytes = Number(listingStorage.bytes) || 0;
-    const limitBytes = Number(listingStorage.databaseLimitBytes) || 0;
-    const usedPercent = limitBytes > 0 ? Math.min(100, (usedBytes / limitBytes) * 100) : 0;
-    if (listingStorageValue) listingStorageValue.textContent = formatBytes(usedBytes);
-    if (listingStorageDetail) {
-      listingStorageDetail.textContent = `${Number(listingStorage.listings || 0).toLocaleString()} listings · ${formatBytes(listingStorage.documentBytes || 0)} data + ${formatBytes(listingStorage.indexBytes || 0)} indexes · ${usedPercent.toFixed(2)}% of ${formatBytes(limitBytes)} estimated database limit`;
+    const listingStorage = data.listingStorage;
+    if (listingStorage) {
+      const usedBytes = Number(listingStorage.bytes) || 0;
+      const limitBytes = Number(listingStorage.databaseLimitBytes) || 0;
+      const usedPercent = limitBytes > 0 ? Math.min(100, (usedBytes / limitBytes) * 100) : 0;
+      if (listingStorageValue) listingStorageValue.textContent = formatBytes(usedBytes);
+      if (listingStorageDetail) {
+        listingStorageDetail.textContent = `${Number(listingStorage.listings || 0).toLocaleString()} listings · ${formatBytes(listingStorage.documentBytes || 0)} data + ${formatBytes(listingStorage.indexBytes || 0)} indexes · ${usedPercent.toFixed(2)}% of ${formatBytes(limitBytes)} estimated database limit`;
+      }
+      if (listingStorageMeter) listingStorageMeter.style.width = `${usedPercent}%`;
+      if (listingStorageMeterTrack) listingStorageMeterTrack.setAttribute("aria-valuenow", usedPercent.toFixed(2));
+    } else {
+      if (listingStorageValue) listingStorageValue.textContent = "—";
+      if (listingStorageDetail) listingStorageDetail.textContent = "Storage estimate unavailable; listings and users loaded normally.";
+      if (listingStorageMeter) listingStorageMeter.style.width = "0%";
+      if (listingStorageMeterTrack) listingStorageMeterTrack.setAttribute("aria-valuenow", "0");
     }
-    if (listingStorageMeter) listingStorageMeter.style.width = `${usedPercent}%`;
-    if (listingStorageMeterTrack) listingStorageMeterTrack.setAttribute("aria-valuenow", usedPercent.toFixed(2));
     renderListings(data.listings || []);
     renderUsers(data.users || []);
     renderContactClicks(data.contactClicks || []);

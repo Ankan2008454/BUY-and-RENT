@@ -646,7 +646,14 @@ app.patch("/api/my/listings/:id/sold", requireUser, async (req, res) => {
 
 app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
     try {
-        const [totalListings, totalUsers, needsReview, listings, users, contactClicks, reports, pageViews, pageVisitors, listingCollectionStats, listingDocumentStats] = await Promise.all([
+        const withDashboardTimeout = (promise, label, timeoutMs = 2500) => {
+            let timeoutId;
+            const timeout = new Promise((_, reject) => {
+                timeoutId = setTimeout(() => reject(new Error(`Timed out loading ${label}.`)), timeoutMs);
+            });
+            return Promise.race([promise, timeout]).finally(() => clearTimeout(timeoutId));
+        };
+        const [totalListings, totalUsers, needsReview, listings, users] = await Promise.all([
             Listing.countDocuments(),
             User.countDocuments(),
             Listing.countDocuments({ status: "pending" }),
@@ -659,28 +666,58 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
                 .sort({ createdAt: -1, _id: -1 })
                 .limit(8)
                 .select("name email phone createdAt accountSuspendedAt")
-                .lean(),
-            ContactClick.find()
+                .lean()
+        ]);
+
+        const optionalResults = await Promise.allSettled([
+            withDashboardTimeout(ContactClick.find()
                 .sort({ createdAt: -1, _id: -1 })
                 .limit(20)
                 .populate("listing", "title")
                 .populate("buyer", "name email phone")
-                .lean(),
-            ListingReport.find()
+                .lean(), "contact activity"),
+            withDashboardTimeout(ListingReport.find()
                 .sort({ status: 1, createdAt: -1, _id: -1 })
                 .limit(100)
                 .populate("listing", "title category status")
                 .populate("reporter", "name email")
-                .lean(),
-            PageView.find().sort({ path: 1 }).select("path totalOpens").lean(),
-            PageVisitor.aggregate([
+                .lean(), "reports"),
+            withDashboardTimeout(PageView.find().sort({ path: 1 }).select("path totalOpens").lean(), "page views"),
+            withDashboardTimeout(PageVisitor.aggregate([
                 { $group: { _id: "$path", uniqueVisitors: { $sum: 1 } } }
-            ]),
-            mongoose.connection.db.command({ collStats: Listing.collection.collectionName, scale: 1 }),
-            Listing.aggregate([
-                { $group: { _id: null, documentBytes: { $sum: { $bsonSize: "$$ROOT" } }, count: { $sum: 1 } } }
-            ])
+            ]), "unique visitors")
         ]);
+        const [contactClicksResult, reportsResult, pageViewsResult, pageVisitorsResult] = optionalResults;
+        const optionalData = (result, label) => {
+            if (result.status === "fulfilled") return result.value;
+            console.error(`Could not load admin ${label}:`, result.reason);
+            return [];
+        };
+        const contactClicks = optionalData(contactClicksResult, "contact activity");
+        const reports = optionalData(reportsResult, "reports");
+        const pageViews = optionalData(pageViewsResult, "page views");
+        const pageVisitors = optionalData(pageVisitorsResult, "unique visitors");
+
+        let listingStorage = null;
+        try {
+            const [listingCollectionStats, listingDocumentStats] = await withDashboardTimeout(Promise.all([
+                mongoose.connection.db.command({ collStats: Listing.collection.collectionName, scale: 1 }),
+                Listing.aggregate([
+                    { $group: { _id: null, documentBytes: { $sum: { $bsonSize: "$$ROOT" } }, count: { $sum: 1 } } }
+                ])
+            ]), "listing storage estimate");
+            const listingDocumentBytes = listingDocumentStats[0]?.documentBytes || 0;
+            const listingIndexBytes = listingCollectionStats.totalIndexSize || 0;
+            listingStorage = {
+                bytes: listingDocumentBytes + listingIndexBytes,
+                documentBytes: listingDocumentBytes,
+                indexBytes: listingIndexBytes,
+                listings: listingDocumentStats[0]?.count || 0,
+                databaseLimitBytes: 512 * 1024 * 1024
+            };
+        } catch (error) {
+            console.error("Could not calculate listing storage:", error);
+        }
 
         const visitorsByPath = new Map(pageVisitors.map((row) => [row._id, row.uniqueVisitors]));
         const pageViewStats = pageViews.map((row) => ({
@@ -688,13 +725,6 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
             totalOpens: row.totalOpens,
             uniqueVisitors: visitorsByPath.get(row.path) || 0
         }));
-        // `totalSize` reflects allocated storage, which can stay flat as MongoDB
-        // reuses free space. Use logical document size plus indexes for a metric
-        // that tracks the listing records themselves.
-        const listingDocumentBytes = listingDocumentStats[0]?.documentBytes || 0;
-        const listingIndexBytes = listingCollectionStats.totalIndexSize || 0;
-        const listingStorageBytes = listingDocumentBytes + listingIndexBytes;
-
         res.json({
             stats: { totalListings, totalUsers, needsReview },
             listings,
@@ -702,13 +732,7 @@ app.get("/api/admin/dashboard", requireAdmin, async (_req, res) => {
             contactClicks,
             reports,
             pageViews: pageViewStats,
-            listingStorage: {
-                bytes: listingStorageBytes,
-                documentBytes: listingDocumentBytes,
-                indexBytes: listingIndexBytes,
-                listings: listingDocumentStats[0]?.count || 0,
-                databaseLimitBytes: 512 * 1024 * 1024
-            }
+            listingStorage
         });
     } catch (error) {
         console.error("Failed to fetch admin dashboard:", error);
